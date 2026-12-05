@@ -78,12 +78,12 @@ body {
   .fx-bar { animation-duration: 0s !important; }
 }
 /* ── الوضع الفاتح: يُولَّد من ألوان الفئات المستعملة (data-theme="light" على html) ── */
-[data-theme="light"] .bg-\[\#020617\]{background-color:#f1f5f9}
-[data-theme="light"] .bg-\[\#0f172a\]{background-color:#ffffff}
-[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.3\)\]{background-color:rgba(255,255,255,0.88)}
-[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.5\)\]{background-color:rgba(255,255,255,0.88)}
-[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.7\)\]{background-color:rgba(255,255,255,0.88)}
-[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.97\)\]{background-color:rgba(255,255,255,0.88)}
+[data-theme="light"] .bg-\[\#020617\]{background-color:#c9d3e3}
+[data-theme="light"] .bg-\[\#0f172a\]{background-color:#dde4ef}
+[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.3\)\]{background-color:rgba(214,223,237,0.9)}
+[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.5\)\]{background-color:rgba(214,223,237,0.9)}
+[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.7\)\]{background-color:rgba(214,223,237,0.9)}
+[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.97\)\]{background-color:rgba(214,223,237,0.9)}
 [data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.55\)\]{background-color:rgba(241,245,249,0.7)}
 [data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.6\)\]{background-color:rgba(241,245,249,0.75)}
 [data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.7\)\]{background-color:rgba(241,245,249,0.85)}
@@ -155,11 +155,11 @@ body {
 [data-theme="light"] .fx-keepdark [style*="#f1f5f9"]{color:#f1f5f9 !important}
 /* الغطاء الداكن خلف النوافذ يبقى شبه معتم في الوضع الفاتح، والبطاقات زجاجية فاتحة */
 [data-theme="light"] .fixed.inset-0[class*="bg-[rgba(2,6,23"] { background-color: rgba(15,23,42,.45); }
-[data-theme="light"] .fx-card { border-color: rgba(15,23,42,.12); background: rgba(255,255,255,.82); box-shadow: 0 18px 40px -22px rgba(15,23,42,.35); }
+[data-theme="light"] .fx-card { border-color: rgba(15,23,42,.12); background: rgba(221,228,239,.85); box-shadow: 0 18px 40px -22px rgba(15,23,42,.4); }
 [data-theme="light"] .fx-aurora::before, [data-theme="light"] .fx-aurora::after { opacity: .22; }
-[data-theme="light"] .bg-gradient-to-br { background-image: linear-gradient(135deg, #eef2ff 0%, #fdf3da 100%); }
+[data-theme="light"] .bg-gradient-to-br { background-image: linear-gradient(135deg, #cfd9ea 0%, #d9d6cf 100%); }
 [data-theme="light"] [style*="#f1f5f9"] { color: #0f172a !important; }
-[data-theme="light"] header[style*="#0f172a 0%"] { background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%) !important; }
+[data-theme="light"] header[style*="#0f172a 0%"] { background: linear-gradient(135deg, #dde4ef 0%, #c9d3e3 100%) !important; }
 [data-theme="light"] [style*="rgba(255,255,255,0.1)"] { border-color: rgba(15,23,42,.14) !important; }
 [data-theme="light"] input, [data-theme="light"] select, [data-theme="light"] textarea { color: #0f172a; }
 [data-theme="light"] { color-scheme: light; }
@@ -200,7 +200,7 @@ a.bg-\[\#e0b45a\]::after, button.bg-\[\#e0b45a\]::after {
 
 /* ── طبقة خلفية حيّة ثابتة خلف كل الصفحات: كتل ضوئية تتحرك + جسيمات صاعدة ── */
 main.bg-\[\#020617\] { background-color: transparent !important; }
-[data-theme="light"] body { background: #e4ebf6; }
+[data-theme="light"] body { background: #b9c5d8; }
 .fx-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .fx-bg i { position: absolute; border-radius: 50%; filter: blur(55px); opacity: .4; will-change: transform; }
 .fx-bg i:nth-child(1) { width: 65vmax; height: 65vmax; top: -22vmax; inset-inline-start: -18vmax; background: radial-gradient(circle, #e0b45a 0%, transparent 65%); animation: fx-drift 13s ease-in-out infinite alternate; }
@@ -214,5 +214,5 @@ main.bg-\[\#020617\] { background-color: transparent !important; }
 /* الرأس والبطاقات شبه شفافة فتظهر الحركة خلفها */
 .bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(15,23,42,.88), rgba(30,27,75,.78)); }
 [class*="bg-[rgba(15,23,42"] { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-[data-theme="light"] .bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(255,255,255,.7), rgba(253,243,218,.6)); }
+[data-theme="light"] .bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(207,217,234,.8), rgba(217,214,207,.7)); }
 @media (prefers-reduced-motion: reduce) { .fx-bg i, .fx-bg b { animation: none !important; } .fx-bg b { display: none; } }
