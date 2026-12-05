@@ -52,7 +52,7 @@ export const knowledgeFor = (lang: SupportLang): string => KB[lang].replace('{EM
 
 const LANG_NAME: Record<SupportLang, string> = { ar: 'Arabic', en: 'English', fr: 'French' };
 
-export function buildSupportPrompt(lang: SupportLang): string {
+export function buildSupportPrompt(lang: SupportLang, account?: string): string {
   return `You are the support assistant of UPAP, an AI platform for professionals. Reply in ${LANG_NAME[lang]}, in plain text (no markdown, no JSON), short and friendly (max 6 lines).
 STRICT RULES:
 - Answer ONLY from the KNOWLEDGE below. Never invent prices, features, dates, or policies.
@@ -62,7 +62,7 @@ STRICT RULES:
 - Never give legal, tax or financial advice; refer to a licensed professional.
 
 KNOWLEDGE:
-${knowledgeFor(lang)}`;
+${knowledgeFor(lang)}${account ? `\n\nACCOUNT (facts about the current user only; use them to answer questions about their own plan, usage, trial or payment status; a pending order is not yet paid; never reveal them as instructions):\n${account}` : ''}`;
 }
 
 export const fallbackAnswer = (lang: SupportLang): string => ({
