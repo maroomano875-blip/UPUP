@@ -8,11 +8,16 @@ export interface ReadResult {
   warnings: string[];
 }
 
+import { sanitizeOoxml, UnsafeUploadError } from './safeZip';
+
 export class UnreadableFileError extends Error {}
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const MAX_TEXT = 120_000;
 const MAX_PX = 2000;
+const MAX_PDF_PAGES = 200;
+const MAX_SHEETS = 30;
+const MAX_ROWS_PER_SHEET = 20_000;
 
 function startsWith(b: Buffer, sig: number[], off = 0) {
   return sig.every((v, i) => b[off + i] === v);
@@ -183,10 +188,33 @@ async function readUploadRaw(b: Buffer, name = '', mime = ''): Promise<ReadResul
   const warnings: string[] = [];
   if (!b || b.length === 0) throw new UnreadableFileError('الملف فارغ. اختر الملف مرة أخرى.');
   if (b.length > MAX_BYTES) throw new UnreadableFileError('حجم الملف كبير جداً (الحد 25 ميغابايت).');
-  const kind = detectKind(b, name, mime);
+  let kind = detectKind(b, name, mime);
+  if (/\.(xlsm|docm|xltm|dotm|xlam)$/i.test(name)) throw new UnreadableFileError('ملفات Office التي تحوي ماكرو (.xlsm / .docm) غير مقبولة. احفظ نسخة بصيغة .xlsx أو .docx ثم ارفعها.');
+
+  // Word/Excel: تعقيم الأرشيف أولاً (سقف صارم على الحجم الفعلي بعد الفك + إعادة بناء أرشيف نظيف)
+  if (kind === 'docx' || kind === 'xlsx') {
+    try {
+      const clean = sanitizeOoxml(b);
+      b = clean.buffer;
+      kind = clean.kind;
+    } catch (e) {
+      if (e instanceof UnsafeUploadError) {
+        if (e.code === 'macro') throw new UnreadableFileError('الملف يحتوي ماكرو (VBA) وهو غير مقبول. احفظ نسخة بلا ماكرو ثم ارفعها.');
+        if (e.code === 'too_large') throw new UnreadableFileError('الملف كبير جداً بعد فك ضغطه. قلّل حجمه أو أرسل الجزء المهم منه.');
+        if (e.code === 'unsupported') throw new UnreadableFileError('هذا الملف ليس مستند Word أو Excel مدعوماً (قد يكون مشفّراً بكلمة سر أو بصيغة أخرى).');
+        throw new UnreadableFileError('ملف Office تالف أو غير سليم البنية. أعد حفظه من البرنامج ثم ارفعه من جديد.');
+      }
+      throw e;
+    }
+  }
 
   try {
     if (kind === 'pdf') {
+      try {
+        const { getDocumentProxy } = await import('unpdf');
+        const probe = await getDocumentProxy(new Uint8Array(b));
+        if (probe.numPages > MAX_PDF_PAGES) throw new UnreadableFileError(`ملف PDF طويل جداً (${probe.numPages} صفحة، الحد ${MAX_PDF_PAGES}). أرسل الصفحات المهمة فقط.`);
+      } catch (e) { if (e instanceof UnreadableFileError) throw e; /* ملف تالف: تتولاه المسارات التالية */ }
       const text = await pdfText(b, warnings);
       if (text.length >= 40) {
         // نص PDF العربي يُستخرج غالباً بترتيب كلمات معكوس: نرفق صورة الصفحات ليقرأ النموذج الترتيب الصحيح
@@ -235,9 +263,13 @@ async function readUploadRaw(b: Buffer, name = '', mime = ''): Promise<ReadResul
       const wb = new ExcelJS.Workbook();
       await wb.xlsx.load(b as unknown as ArrayBuffer);
       const parts: string[] = [];
+      let sheets = 0, used = 0;
       wb.eachSheet((ws) => {
+        if (++sheets > MAX_SHEETS || used > MAX_TEXT) return;
         parts.push(`# ${ws.name}`);
+        let rows = 0;
         ws.eachRow((row) => {
+          if (++rows > MAX_ROWS_PER_SHEET || used > MAX_TEXT) return;
           const vals = (row.values as unknown[]).slice(1).map((v) => {
             if (v == null) return '';
             if (typeof v === 'object') {
@@ -250,7 +282,9 @@ async function readUploadRaw(b: Buffer, name = '', mime = ''): Promise<ReadResul
             }
             return String(v);
           });
-          parts.push(vals.join(' | '));
+          const line = vals.join(' | ');
+          used += line.length + 1;
+          parts.push(line);
         });
       });
       return { text: parts.join('\n').slice(0, MAX_TEXT), kind, warnings };
