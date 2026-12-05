@@ -8,6 +8,7 @@ import { useI18n } from './I18nProvider';
 import UiLangSwitch from './UiLangSwitch';
 import LegalLinks from './LegalLinks';
 import SupportChat from './SupportChat';
+import ThemeToggle from './ThemeToggle';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
 
 export default function AuthBadge() {
@@ -53,7 +54,7 @@ export default function AuthBadge() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={t('menu.open')} aria-expanded={open}
-        className="fx-pin fixed top-3 end-3 z-50 grid h-11 w-11 place-items-center rounded-full border border-[rgba(255,255,255,0.25)] bg-[#0f172a] text-[#f1f5f9] shadow-lg">
+        className="fx-pin absolute top-3 end-3 z-50 grid h-11 w-11 place-items-center rounded-full border border-[rgba(255,255,255,0.25)] bg-[#0f172a] text-[#f1f5f9] shadow-lg">
         <span aria-hidden className="space-y-1.5">
           <span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" />
         </span>
@@ -98,6 +99,8 @@ export default function AuthBadge() {
               <div className="text-xs text-[#94a3b8]">{t('lang.label')}</div>
               <UiLangSwitch />
             </div>
+
+            <ThemeToggle variant="row" />
 
             <div className="mt-auto space-y-4">
               <button type="button" onClick={() => { setOpen(false); setHelp(true); }} className={item + ' w-full text-start'}>💬 {t('menu.help')}</button>

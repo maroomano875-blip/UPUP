@@ -141,5 +141,5 @@ main.bg-\[\#020617\] { background-color: transparent !important; }
 [data-theme="gray"] .fx-bg i:nth-child(3) { opacity: .1; }
 [data-theme="gray"] .fx-aurora::before, [data-theme="gray"] .fx-aurora::after { opacity: .18; }
 
-/* زرّا القائمة والوضع: ثابتان في مكانهما دائماً (لا ارتفاع عند اللمس ولا انتقال في الموضع) */
-.fx-pin, .fx-pin:hover, .fx-pin:active, .fx-pin:focus { position: fixed !important; top: .75rem !important; transform: none !important; translate: none !important; transition: background-color .25s ease, border-color .25s ease !important; }
+/* زرّا القائمة والوضع: مثبّتان أعلى الصفحة عند أول الصفحة (يتحركان معها عند التمرير) دون أي حركة ذاتية */
+.fx-pin, .fx-pin:hover, .fx-pin:active, .fx-pin:focus { position: absolute !important; top: .75rem !important; transform: none !important; translate: none !important; transition: background-color .25s ease, border-color .25s ease !important; }
