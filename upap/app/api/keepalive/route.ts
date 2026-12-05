@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
 export const dynamic = 'force-dynamic';
@@ -6,7 +6,10 @@ export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
 // مهمة يومية: تُبقي مشروع Supabase نشطاً وتنظّف سجلات الحد القديمة.
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // إن ضُبط CRON_SECRET فالمهمة المجدولة ترسله تلقائياً ويُرفض أي طلب بدونه (مثل /api/cleanup)
+  const secret = (process.env.CRON_SECRET ?? '').trim();
+  if (secret && req.headers.get('authorization') !== `Bearer ${secret}`) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return NextResponse.json({ ok: false, reason: 'env' });

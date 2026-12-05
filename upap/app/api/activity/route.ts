@@ -18,7 +18,7 @@ export async function GET(req: Request) {
     const db = createClient(url, key, { auth: { persistSession: false }, global: { fetch: (u: RequestInfo | URL, i?: RequestInit) => fetch(u, { ...i, cache: 'no-store' }) } });
     const au = await db.from('audit_log').select('*').order('created_at', { ascending: false }).limit(16);
     // قائمة مسموحة: حقول تقنية فقط (المعرّف الداخلي للطلب لا يُرسَل أيضاً). لا هوية عميل ولا معرّفات ولا نصوص أخطاء (قد تحوي مقاطع من مستندات).
-    const SAFE = ['provider', 'model', 'latency', 'time_ms', 'confidence', 'needs_human', 'reviewer_notes'];
+    const SAFE = ['provider', 'model', 'latency', 'time_ms', 'confidence', 'needs_human'];
     const audit = (au.data ?? []).map((r: Record<string, unknown>) => ({
       at: String(r.created_at ?? ''),
       event: String(r.event ?? r.action ?? r.type ?? ''),
