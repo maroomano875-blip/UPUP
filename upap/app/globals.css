@@ -202,17 +202,17 @@ a.bg-\[\#e0b45a\]::after, button.bg-\[\#e0b45a\]::after {
 main.bg-\[\#020617\] { background-color: transparent !important; }
 [data-theme="light"] body { background: #e4ebf6; }
 .fx-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.fx-bg i { position: absolute; border-radius: 50%; filter: blur(50px); opacity: .75; will-change: transform; }
+.fx-bg i { position: absolute; border-radius: 50%; filter: blur(55px); opacity: .4; will-change: transform; }
 .fx-bg i:nth-child(1) { width: 65vmax; height: 65vmax; top: -22vmax; inset-inline-start: -18vmax; background: radial-gradient(circle, #e0b45a 0%, transparent 65%); animation: fx-drift 13s ease-in-out infinite alternate; }
 .fx-bg i:nth-child(2) { width: 70vmax; height: 70vmax; bottom: -28vmax; inset-inline-end: -20vmax; background: radial-gradient(circle, #6366f1 0%, transparent 65%); animation: fx-drift 17s ease-in-out infinite alternate-reverse; }
-.fx-bg i:nth-child(3) { width: 45vmax; height: 45vmax; top: 35%; inset-inline-start: 30%; background: radial-gradient(circle, #14b8a6 0%, transparent 65%); opacity: .3; animation: fx-drift 21s ease-in-out infinite alternate; }
+.fx-bg i:nth-child(3) { width: 45vmax; height: 45vmax; top: 35%; inset-inline-start: 30%; background: radial-gradient(circle, #14b8a6 0%, transparent 65%); opacity: .16; animation: fx-drift 21s ease-in-out infinite alternate; }
 .fx-bg b { position: absolute; bottom: -12px; width: 8px; height: 8px; border-radius: 50%; background: #e0b45a; box-shadow: 0 0 10px 2px rgba(224,180,90,.7); opacity: 0; animation: fx-up linear infinite; }
 @keyframes fx-up { 0% { transform: translate3d(0,0,0) scale(.6); opacity: 0; } 12% { opacity: .9; } 100% { transform: translate3d(var(--sx,20px),-105vh,0) scale(1.1); opacity: 0; } }
 [data-theme="light"] .fx-bg i { opacity: .5; }
 [data-theme="light"] .fx-bg i:nth-child(3) { opacity: .22; }
 [data-theme="light"] .fx-bg b { background: #b8801f; box-shadow: 0 0 8px 1px rgba(184,128,31,.55); }
 /* الرأس والبطاقات شبه شفافة فتظهر الحركة خلفها */
-.bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(15,23,42,.72), rgba(30,27,75,.6)); }
+.bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(15,23,42,.88), rgba(30,27,75,.78)); }
 [class*="bg-[rgba(15,23,42"] { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 [data-theme="light"] .bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(255,255,255,.7), rgba(253,243,218,.6)); }
 @media (prefers-reduced-motion: reduce) { .fx-bg i, .fx-bg b { animation: none !important; } .fx-bg b { display: none; } }
