@@ -77,92 +77,6 @@ body {
   .fx-aurora::before, .fx-aurora::after, .fx-rise, .fx-pop, .fx-glow, .fx-dot, .fx-toast, .fx-bounce, .fx-dotburst, .fx-float, .fx-fill, .fx-backdrop { animation: none !important; }
   .fx-bar { animation-duration: 0s !important; }
 }
-/* ── الوضع الفاتح: يُولَّد من ألوان الفئات المستعملة (data-theme="light" على html) ── */
-[data-theme="light"] .bg-\[\#020617\]{background-color:#c9d3e3}
-[data-theme="light"] .bg-\[\#0f172a\]{background-color:#dde4ef}
-[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.3\)\]{background-color:rgba(214,223,237,0.9)}
-[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.5\)\]{background-color:rgba(214,223,237,0.9)}
-[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.7\)\]{background-color:rgba(214,223,237,0.9)}
-[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.97\)\]{background-color:rgba(214,223,237,0.9)}
-[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.55\)\]{background-color:rgba(241,245,249,0.7)}
-[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.6\)\]{background-color:rgba(241,245,249,0.75)}
-[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.7\)\]{background-color:rgba(241,245,249,0.85)}
-[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.75\)\]{background-color:rgba(241,245,249,0.9)}
-[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.8\)\]{background-color:rgba(241,245,249,0.95)}
-[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.05\)\]{background-color:rgba(15,23,42,0.03)}
-[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.06\)\]{background-color:rgba(15,23,42,0.04)}
-[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.08\)\]{background-color:rgba(15,23,42,0.06)}
-[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.1\)\]{background-color:rgba(15,23,42,0.07)}
-[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.12\)\]{background-color:rgba(15,23,42,0.08)}
-[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.08\)\]{border-color:rgba(15,23,42,0.1)}
-[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.1\)\]{border-color:rgba(15,23,42,0.13)}
-[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.12\)\]{border-color:rgba(15,23,42,0.16)}
-[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.15\)\]{border-color:rgba(15,23,42,0.2)}
-[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.2\)\]{border-color:rgba(15,23,42,0.26)}
-[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.25\)\]{border-color:rgba(15,23,42,0.33)}
-[data-theme="light"] .divide-\[rgba\(255\,255\,255\,0\.08\)\] > :not([hidden]) ~ :not([hidden]){border-color:rgba(15,23,42,0.1)}
-[data-theme="light"] .divide-\[rgba\(255\,255\,255\,0\.1\)\] > :not([hidden]) ~ :not([hidden]){border-color:rgba(15,23,42,0.13)}
-[data-theme="light"] .hover\:bg-\[rgba\(255\,255\,255\,0\.08\)\]:hover{background-color:rgba(15,23,42,0.06)}
-[data-theme="light"] .hover\:border-\[rgba\(255\,255\,255\,0\.5\)\]:hover{border-color:rgba(15,23,42,0.5)}
-[data-theme="light"] .text-\[\#64748b\]{color:#475569}
-[data-theme="light"] .text-\[\#6ee7b7\]{color:#047857}
-[data-theme="light"] .text-\[\#7dd3fc\]{color:#0369a1}
-[data-theme="light"] .text-\[\#94a3b8\]{color:#475569}
-[data-theme="light"] .text-\[\#a5b4fc\]{color:#4338ca}
-[data-theme="light"] .text-\[\#c7d2fe\]{color:#3730a3}
-[data-theme="light"] .text-\[\#cbd5e1\]{color:#334155}
-[data-theme="light"] .text-\[\#e0b45a\]{color:#8a5f22}
-[data-theme="light"] .text-\[\#e2e8f0\]{color:#1e293b}
-[data-theme="light"] .text-\[\#f1f5f9\]{color:#0f172a}
-[data-theme="light"] .text-\[\#fbbf24\]{color:#92400e}
-[data-theme="light"] .text-\[\#fca5a5\]{color:#b91c1c}
-[data-theme="light"] .text-\[\#fcd34d\]{color:#92400e}
-[data-theme="light"] .fx-keepdark .bg-\[\#020617\]{background-color:#020617}
-[data-theme="light"] .fx-keepdark .bg-\[\#0f172a\]{background-color:#0f172a}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(15\,23\,42\,0\.3\)\]{background-color:rgba(15,23,42,0.3)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(15\,23\,42\,0\.5\)\]{background-color:rgba(15,23,42,0.5)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(15\,23\,42\,0\.7\)\]{background-color:rgba(15,23,42,0.7)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(15\,23\,42\,0\.97\)\]{background-color:rgba(15,23,42,0.97)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.55\)\]{background-color:rgba(2,6,23,0.55)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.6\)\]{background-color:rgba(2,6,23,0.6)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.7\)\]{background-color:rgba(2,6,23,0.7)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.75\)\]{background-color:rgba(2,6,23,0.75)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.8\)\]{background-color:rgba(2,6,23,0.8)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.05\)\]{background-color:rgba(255,255,255,0.05)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.06\)\]{background-color:rgba(255,255,255,0.06)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.08\)\]{background-color:rgba(255,255,255,0.08)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.1\)\]{background-color:rgba(255,255,255,0.1)}
-[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.12\)\]{background-color:rgba(255,255,255,0.12)}
-[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.08\)\]{border-color:rgba(255,255,255,0.08)}
-[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.1\)\]{border-color:rgba(255,255,255,0.1)}
-[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.12\)\]{border-color:rgba(255,255,255,0.12)}
-[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.15\)\]{border-color:rgba(255,255,255,0.15)}
-[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.2\)\]{border-color:rgba(255,255,255,0.2)}
-[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.25\)\]{border-color:rgba(255,255,255,0.25)}
-[data-theme="light"] .fx-keepdark .text-\[\#64748b\]{color:#64748b}
-[data-theme="light"] .fx-keepdark .text-\[\#6ee7b7\]{color:#6ee7b7}
-[data-theme="light"] .fx-keepdark .text-\[\#7dd3fc\]{color:#7dd3fc}
-[data-theme="light"] .fx-keepdark .text-\[\#94a3b8\]{color:#94a3b8}
-[data-theme="light"] .fx-keepdark .text-\[\#a5b4fc\]{color:#a5b4fc}
-[data-theme="light"] .fx-keepdark .text-\[\#c7d2fe\]{color:#c7d2fe}
-[data-theme="light"] .fx-keepdark .text-\[\#cbd5e1\]{color:#cbd5e1}
-[data-theme="light"] .fx-keepdark .text-\[\#e0b45a\]{color:#e0b45a}
-[data-theme="light"] .fx-keepdark .text-\[\#e2e8f0\]{color:#e2e8f0}
-[data-theme="light"] .fx-keepdark .text-\[\#f1f5f9\]{color:#f1f5f9}
-[data-theme="light"] .fx-keepdark .text-\[\#fbbf24\]{color:#fbbf24}
-[data-theme="light"] .fx-keepdark .text-\[\#fca5a5\]{color:#fca5a5}
-[data-theme="light"] .fx-keepdark .text-\[\#fcd34d\]{color:#fcd34d}
-[data-theme="light"] .fx-keepdark [style*="#f1f5f9"]{color:#f1f5f9 !important}
-/* الغطاء الداكن خلف النوافذ يبقى شبه معتم في الوضع الفاتح، والبطاقات زجاجية فاتحة */
-[data-theme="light"] .fixed.inset-0[class*="bg-[rgba(2,6,23"] { background-color: rgba(15,23,42,.45); }
-[data-theme="light"] .fx-card { border-color: rgba(15,23,42,.12); background: rgba(221,228,239,.85); box-shadow: 0 18px 40px -22px rgba(15,23,42,.4); }
-[data-theme="light"] .fx-aurora::before, [data-theme="light"] .fx-aurora::after { opacity: .22; }
-[data-theme="light"] .bg-gradient-to-br { background-image: linear-gradient(135deg, #cfd9ea 0%, #d9d6cf 100%); }
-[data-theme="light"] [style*="#f1f5f9"] { color: #0f172a !important; }
-[data-theme="light"] header[style*="#0f172a 0%"] { background: linear-gradient(135deg, #dde4ef 0%, #c9d3e3 100%) !important; }
-[data-theme="light"] [style*="rgba(255,255,255,0.1)"] { border-color: rgba(15,23,42,.14) !important; }
-[data-theme="light"] input, [data-theme="light"] select, [data-theme="light"] textarea { color: #0f172a; }
-[data-theme="light"] { color-scheme: light; }
 :root { color-scheme: dark; }
 
 /* ── حيوية عامة: كل الحركات تُعطَّل عند «تقليل الحركة» ── */
@@ -182,7 +96,6 @@ a.bg-\[\#e0b45a\]::after, button.bg-\[\#e0b45a\]::after {
 @keyframes fx-shine { 0%, 62% { inset-inline-start: -60%; } 100% { inset-inline-start: 140%; } }
 /* عنوان بتدرّج متحرك */
 .fx-title { background: linear-gradient(100deg, #f1f5f9 20%, #e0b45a 45%, #a5b4fc 60%, #f1f5f9 80%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fx-title 7s linear infinite; }
-[data-theme="light"] .fx-title { background-image: linear-gradient(100deg, #0f172a 20%, #a9782f 45%, #4338ca 60%, #0f172a 80%); }
 @keyframes fx-title { to { background-position: -250% 0; } }
 /* ظهور تدريجي عند التمرير (تحسين تدريجي: المتصفحات القديمة تعرض المحتوى مباشرة) */
 @supports (animation-timeline: view()) {
@@ -200,7 +113,6 @@ a.bg-\[\#e0b45a\]::after, button.bg-\[\#e0b45a\]::after {
 
 /* ── طبقة خلفية حيّة ثابتة خلف كل الصفحات: كتل ضوئية تتحرك + جسيمات صاعدة ── */
 main.bg-\[\#020617\] { background-color: transparent !important; }
-[data-theme="light"] body { background: #b9c5d8; }
 .fx-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .fx-bg i { position: absolute; border-radius: 50%; filter: blur(55px); opacity: .4; will-change: transform; }
 .fx-bg i:nth-child(1) { width: 65vmax; height: 65vmax; top: -22vmax; inset-inline-start: -18vmax; background: radial-gradient(circle, #e0b45a 0%, transparent 65%); animation: fx-drift 13s ease-in-out infinite alternate; }
@@ -208,11 +120,23 @@ main.bg-\[\#020617\] { background-color: transparent !important; }
 .fx-bg i:nth-child(3) { width: 45vmax; height: 45vmax; top: 35%; inset-inline-start: 30%; background: radial-gradient(circle, #14b8a6 0%, transparent 65%); opacity: .16; animation: fx-drift 21s ease-in-out infinite alternate; }
 .fx-bg b { position: absolute; bottom: -12px; width: 8px; height: 8px; border-radius: 50%; background: #e0b45a; box-shadow: 0 0 10px 2px rgba(224,180,90,.7); opacity: 0; animation: fx-up linear infinite; }
 @keyframes fx-up { 0% { transform: translate3d(0,0,0) scale(.6); opacity: 0; } 12% { opacity: .9; } 100% { transform: translate3d(var(--sx,20px),-105vh,0) scale(1.1); opacity: 0; } }
-[data-theme="light"] .fx-bg i { opacity: .5; }
-[data-theme="light"] .fx-bg i:nth-child(3) { opacity: .22; }
-[data-theme="light"] .fx-bg b { background: #b8801f; box-shadow: 0 0 8px 1px rgba(184,128,31,.55); }
 /* الرأس والبطاقات شبه شفافة فتظهر الحركة خلفها */
 .bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(15,23,42,.88), rgba(30,27,75,.78)); }
 [class*="bg-[rgba(15,23,42"] { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-[data-theme="light"] .bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(207,217,234,.8), rgba(217,214,207,.7)); }
 @media (prefers-reduced-motion: reduce) { .fx-bg i, .fx-bg b { animation: none !important; } .fx-bg b { display: none; } }
+
+/* ── الوضع الرمادي الغامق (data-theme="gray" على html): نفس النصوص الفاتحة، والأسطح رمادية بدل الكحلي ── */
+[data-theme="gray"] body { background: #2b3036; }
+[data-theme="gray"] .bg-\[\#0f172a\] { background-color: #3a4048; }
+[data-theme="gray"] .bg-\[\#0b1224\] { background-color: #343a41; }
+[data-theme="gray"] .bg-\[\#020617\] { background-color: #2f353b; }
+[data-theme="gray"] [class*="bg-[rgba(15,23,42"] { background-color: rgba(62,68,77,.85); }
+[data-theme="gray"] [class*="bg-[rgba(2,6,23"] { background-color: rgba(40,45,52,.9); }
+[data-theme="gray"] .fixed.inset-0[class*="bg-[rgba(2,6,23"], [data-theme="gray"] .absolute.inset-0[class*="bg-[rgba(2,6,23"] { background-color: rgba(10,12,16,.7); }
+[data-theme="gray"] .fx-card { background: rgba(58,64,72,.82); border-color: rgba(255,255,255,.14); box-shadow: 0 20px 50px -20px rgba(0,0,0,.55); }
+[data-theme="gray"] .bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(58,64,73,.92), rgba(72,78,90,.85)); }
+[data-theme="gray"] header[style*="#0f172a 0%"] { background: linear-gradient(135deg, #3a4048 0%, #30353c 100%) !important; }
+[data-theme="gray"] a[style*="#0f172acc"] { background: linear-gradient(160deg, rgba(255,255,255,.07) 0%, rgba(58,64,72,.85) 70%) !important; }
+[data-theme="gray"] .fx-bg i { opacity: .22; filter: blur(55px) saturate(.55); }
+[data-theme="gray"] .fx-bg i:nth-child(3) { opacity: .1; }
+[data-theme="gray"] .fx-aurora::before, [data-theme="gray"] .fx-aurora::after { opacity: .18; }
