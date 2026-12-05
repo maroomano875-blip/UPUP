@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { useI18n } from './I18nProvider';
 import UiLangSwitch from './UiLangSwitch';
 import LegalLinks from './LegalLinks';
+import SupportChat from './SupportChat';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
 
 export default function AuthBadge() {
@@ -17,6 +18,7 @@ export default function AuthBadge() {
   const [email, setEmail] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [tip, setTip] = useState(false);
+  const [help, setHelp] = useState(false);
 
   // تنويه يظهر مرة واحدة لكل متصفح بعد الدخول: «مكتبي» موجودة بالقائمة
   useEffect(() => {
@@ -98,6 +100,7 @@ export default function AuthBadge() {
             </div>
 
             <div className="mt-auto space-y-4">
+              <button type="button" onClick={() => { setOpen(false); setHelp(true); }} className={item + ' w-full text-start'}>💬 {t('menu.help')}</button>
               <LegalLinks />
               {email && sb && (
                 <button type="button" onClick={() => { setOpen(false); sb.auth.signOut(); }}
@@ -107,6 +110,7 @@ export default function AuthBadge() {
           </aside>
         </div>
       )}
+      {help && <SupportChat onClose={() => setHelp(false)} />}
     </>
   );
 }
