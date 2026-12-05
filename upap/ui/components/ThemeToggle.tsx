@@ -20,7 +20,7 @@ export default function ThemeToggle() {
 
   return (
     <button type="button" onClick={flip} aria-label={t(light ? 'theme.to_dark' : 'theme.to_light')} title={t(light ? 'theme.to_dark' : 'theme.to_light')}
-      className="fx-theme-btn fixed top-3 end-16 z-50 grid h-11 w-11 place-items-center rounded-full border border-[rgba(255,255,255,0.25)] bg-[#0f172a] text-[#f1f5f9] shadow-lg">
+      className="fx-pin fx-theme-btn fixed top-3 end-16 z-50 grid h-11 w-11 place-items-center rounded-full border border-[rgba(255,255,255,0.25)] bg-[#0f172a] text-[#f1f5f9] shadow-lg">
       <span key={light ? 'm' : 's'} aria-hidden className="fx-theme-ico fx-spin-in text-lg leading-none">{light ? '🌗' : '🌓'}</span>
     </button>
   );
