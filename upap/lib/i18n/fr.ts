@@ -364,6 +364,8 @@ export const fr: Dict = {
   "support.slow": "Trop de messages trop vite. Attendez une minute.",
   "support.daily": "Limite quotidienne d'aide atteinte. Écrivez au support.",
   "menu.help": "Aide",
+  "theme.to_light": "Passer au mode clair",
+  "theme.to_dark": "Passer au mode sombre",
   "support.human": "Contacter le support",
   "support.human_sent": "Nous avons transmis votre conversation au support. Réponse bientôt par e-mail.",
   "support.human_fail": "Envoi impossible. Écrivez directement au support.",

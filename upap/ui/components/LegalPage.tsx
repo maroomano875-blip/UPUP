@@ -11,7 +11,7 @@ export default async function LegalPage({ kind }: { kind: LegalKind }) {
   const doc = LEGAL[lang][kind];
   const mail = contactEmail();
   return (
-    <main className="min-h-screen bg-[#020617] text-[#f1f5f9]" dir={dirOf(lang)}>
+    <main className="fx-aurora min-h-screen bg-[#020617] text-[#f1f5f9]" dir={dirOf(lang)}>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
         <Link href="/" className="inline-flex items-center gap-1 text-sm text-[#a5b4fc]">
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="rtl:rotate-180"><path d="M15 6l-6 6 6 6" /></svg>

@@ -77,3 +77,123 @@ body {
   .fx-aurora::before, .fx-aurora::after, .fx-rise, .fx-pop, .fx-glow, .fx-dot, .fx-toast, .fx-bounce, .fx-dotburst, .fx-float, .fx-fill, .fx-backdrop { animation: none !important; }
   .fx-bar { animation-duration: 0s !important; }
 }
+/* ── الوضع الفاتح: يُولَّد من ألوان الفئات المستعملة (data-theme="light" على html) ── */
+[data-theme="light"] .bg-\[\#020617\]{background-color:#f1f5f9}
+[data-theme="light"] .bg-\[\#0f172a\]{background-color:#ffffff}
+[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.3\)\]{background-color:rgba(255,255,255,0.88)}
+[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.5\)\]{background-color:rgba(255,255,255,0.88)}
+[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.7\)\]{background-color:rgba(255,255,255,0.88)}
+[data-theme="light"] .bg-\[rgba\(15\,23\,42\,0\.97\)\]{background-color:rgba(255,255,255,0.88)}
+[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.55\)\]{background-color:rgba(241,245,249,0.7)}
+[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.6\)\]{background-color:rgba(241,245,249,0.75)}
+[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.7\)\]{background-color:rgba(241,245,249,0.85)}
+[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.75\)\]{background-color:rgba(241,245,249,0.9)}
+[data-theme="light"] .bg-\[rgba\(2\,6\,23\,0\.8\)\]{background-color:rgba(241,245,249,0.95)}
+[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.05\)\]{background-color:rgba(15,23,42,0.03)}
+[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.06\)\]{background-color:rgba(15,23,42,0.04)}
+[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.08\)\]{background-color:rgba(15,23,42,0.06)}
+[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.1\)\]{background-color:rgba(15,23,42,0.07)}
+[data-theme="light"] .bg-\[rgba\(255\,255\,255\,0\.12\)\]{background-color:rgba(15,23,42,0.08)}
+[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.08\)\]{border-color:rgba(15,23,42,0.1)}
+[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.1\)\]{border-color:rgba(15,23,42,0.13)}
+[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.12\)\]{border-color:rgba(15,23,42,0.16)}
+[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.15\)\]{border-color:rgba(15,23,42,0.2)}
+[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.2\)\]{border-color:rgba(15,23,42,0.26)}
+[data-theme="light"] .border-\[rgba\(255\,255\,255\,0\.25\)\]{border-color:rgba(15,23,42,0.33)}
+[data-theme="light"] .divide-\[rgba\(255\,255\,255\,0\.08\)\] > :not([hidden]) ~ :not([hidden]){border-color:rgba(15,23,42,0.1)}
+[data-theme="light"] .divide-\[rgba\(255\,255\,255\,0\.1\)\] > :not([hidden]) ~ :not([hidden]){border-color:rgba(15,23,42,0.13)}
+[data-theme="light"] .hover\:bg-\[rgba\(255\,255\,255\,0\.08\)\]:hover{background-color:rgba(15,23,42,0.06)}
+[data-theme="light"] .hover\:border-\[rgba\(255\,255\,255\,0\.5\)\]:hover{border-color:rgba(15,23,42,0.5)}
+[data-theme="light"] .text-\[\#64748b\]{color:#475569}
+[data-theme="light"] .text-\[\#6ee7b7\]{color:#047857}
+[data-theme="light"] .text-\[\#7dd3fc\]{color:#0369a1}
+[data-theme="light"] .text-\[\#94a3b8\]{color:#475569}
+[data-theme="light"] .text-\[\#a5b4fc\]{color:#4338ca}
+[data-theme="light"] .text-\[\#c7d2fe\]{color:#3730a3}
+[data-theme="light"] .text-\[\#cbd5e1\]{color:#334155}
+[data-theme="light"] .text-\[\#e0b45a\]{color:#8a5f22}
+[data-theme="light"] .text-\[\#e2e8f0\]{color:#1e293b}
+[data-theme="light"] .text-\[\#f1f5f9\]{color:#0f172a}
+[data-theme="light"] .text-\[\#fbbf24\]{color:#92400e}
+[data-theme="light"] .text-\[\#fca5a5\]{color:#b91c1c}
+[data-theme="light"] .text-\[\#fcd34d\]{color:#92400e}
+[data-theme="light"] .fx-keepdark .bg-\[\#020617\]{background-color:#020617}
+[data-theme="light"] .fx-keepdark .bg-\[\#0f172a\]{background-color:#0f172a}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(15\,23\,42\,0\.3\)\]{background-color:rgba(15,23,42,0.3)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(15\,23\,42\,0\.5\)\]{background-color:rgba(15,23,42,0.5)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(15\,23\,42\,0\.7\)\]{background-color:rgba(15,23,42,0.7)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(15\,23\,42\,0\.97\)\]{background-color:rgba(15,23,42,0.97)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.55\)\]{background-color:rgba(2,6,23,0.55)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.6\)\]{background-color:rgba(2,6,23,0.6)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.7\)\]{background-color:rgba(2,6,23,0.7)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.75\)\]{background-color:rgba(2,6,23,0.75)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(2\,6\,23\,0\.8\)\]{background-color:rgba(2,6,23,0.8)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.05\)\]{background-color:rgba(255,255,255,0.05)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.06\)\]{background-color:rgba(255,255,255,0.06)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.08\)\]{background-color:rgba(255,255,255,0.08)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.1\)\]{background-color:rgba(255,255,255,0.1)}
+[data-theme="light"] .fx-keepdark .bg-\[rgba\(255\,255\,255\,0\.12\)\]{background-color:rgba(255,255,255,0.12)}
+[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.08\)\]{border-color:rgba(255,255,255,0.08)}
+[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.1\)\]{border-color:rgba(255,255,255,0.1)}
+[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.12\)\]{border-color:rgba(255,255,255,0.12)}
+[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.15\)\]{border-color:rgba(255,255,255,0.15)}
+[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.2\)\]{border-color:rgba(255,255,255,0.2)}
+[data-theme="light"] .fx-keepdark .border-\[rgba\(255\,255\,255\,0\.25\)\]{border-color:rgba(255,255,255,0.25)}
+[data-theme="light"] .fx-keepdark .text-\[\#64748b\]{color:#64748b}
+[data-theme="light"] .fx-keepdark .text-\[\#6ee7b7\]{color:#6ee7b7}
+[data-theme="light"] .fx-keepdark .text-\[\#7dd3fc\]{color:#7dd3fc}
+[data-theme="light"] .fx-keepdark .text-\[\#94a3b8\]{color:#94a3b8}
+[data-theme="light"] .fx-keepdark .text-\[\#a5b4fc\]{color:#a5b4fc}
+[data-theme="light"] .fx-keepdark .text-\[\#c7d2fe\]{color:#c7d2fe}
+[data-theme="light"] .fx-keepdark .text-\[\#cbd5e1\]{color:#cbd5e1}
+[data-theme="light"] .fx-keepdark .text-\[\#e0b45a\]{color:#e0b45a}
+[data-theme="light"] .fx-keepdark .text-\[\#e2e8f0\]{color:#e2e8f0}
+[data-theme="light"] .fx-keepdark .text-\[\#f1f5f9\]{color:#f1f5f9}
+[data-theme="light"] .fx-keepdark .text-\[\#fbbf24\]{color:#fbbf24}
+[data-theme="light"] .fx-keepdark .text-\[\#fca5a5\]{color:#fca5a5}
+[data-theme="light"] .fx-keepdark .text-\[\#fcd34d\]{color:#fcd34d}
+[data-theme="light"] .fx-keepdark [style*="#f1f5f9"]{color:#f1f5f9 !important}
+/* الغطاء الداكن خلف النوافذ يبقى شبه معتم في الوضع الفاتح، والبطاقات زجاجية فاتحة */
+[data-theme="light"] .fixed.inset-0[class*="bg-[rgba(2,6,23"] { background-color: rgba(15,23,42,.45); }
+[data-theme="light"] .fx-card { border-color: rgba(15,23,42,.12); background: rgba(255,255,255,.82); box-shadow: 0 18px 40px -22px rgba(15,23,42,.35); }
+[data-theme="light"] .fx-aurora::before, [data-theme="light"] .fx-aurora::after { opacity: .22; }
+[data-theme="light"] .bg-gradient-to-br { background-image: linear-gradient(135deg, #eef2ff 0%, #fdf3da 100%); }
+[data-theme="light"] [style*="#f1f5f9"] { color: #0f172a !important; }
+[data-theme="light"] header[style*="#0f172a 0%"] { background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%) !important; }
+[data-theme="light"] [style*="rgba(255,255,255,0.1)"] { border-color: rgba(15,23,42,.14) !important; }
+[data-theme="light"] input, [data-theme="light"] select, [data-theme="light"] textarea { color: #0f172a; }
+[data-theme="light"] { color-scheme: light; }
+:root { color-scheme: dark; }
+
+/* ── حيوية عامة: كل الحركات تُعطَّل عند «تقليل الحركة» ── */
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .45s ease, color .45s ease, border-color .45s ease !important; }
+body { animation: fx-backdrop .5s ease-out both; }
+button, a, select, input { transition: transform .18s ease, box-shadow .25s ease, background-color .25s ease, border-color .25s ease, color .25s ease, opacity .2s ease; }
+@media (hover: hover) {
+  main a[class*="rounded-xl"]:hover, main a[class*="rounded-2xl"]:hover, main button[class*="rounded-xl"]:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -14px rgba(224,180,90,.55); }
+  button[class*="rounded"]:not(:disabled):not([class*="fixed"]):hover { transform: translateY(-1px); }
+}
+/* لمعان يمرّ على أزرار الذهب الأساسية */
+a.bg-\[\#e0b45a\], button.bg-\[\#e0b45a\] { position: relative; overflow: hidden; isolation: isolate; }
+a.bg-\[\#e0b45a\]::after, button.bg-\[\#e0b45a\]::after {
+  content: ''; position: absolute; inset-block: 0; width: 45%; inset-inline-start: -60%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: fx-shine 4.5s ease-in-out infinite;
+}
+@keyframes fx-shine { 0%, 62% { inset-inline-start: -60%; } 100% { inset-inline-start: 140%; } }
+/* عنوان بتدرّج متحرك */
+.fx-title { background: linear-gradient(100deg, #f1f5f9 20%, #e0b45a 45%, #a5b4fc 60%, #f1f5f9 80%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fx-title 7s linear infinite; }
+[data-theme="light"] .fx-title { background-image: linear-gradient(100deg, #0f172a 20%, #a9782f 45%, #4338ca 60%, #0f172a 80%); }
+@keyframes fx-title { to { background-position: -250% 0; } }
+/* ظهور تدريجي عند التمرير (تحسين تدريجي: المتصفحات القديمة تعرض المحتوى مباشرة) */
+@supports (animation-timeline: view()) {
+  main section, main .fx-reveal { animation: fx-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+}
+/* زر تبديل الوضع */
+.fx-theme-btn:hover .fx-theme-ico { transform: rotate(25deg) scale(1.1); }
+.fx-theme-ico { display: inline-block; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes fx-spin-in { from { transform: rotate(-90deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.fx-spin-in { animation: fx-spin-in .45s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  body, .fx-title, .fx-spin-in, a.bg-\[\#e0b45a\]::after, button.bg-\[\#e0b45a\]::after, main section, main .fx-reveal { animation: none !important; }
+  html.theme-anim *, button, a { transition: none !important; }
+}
