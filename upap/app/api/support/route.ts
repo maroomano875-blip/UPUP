@@ -4,6 +4,8 @@ import { generateResponse } from '../../../core/engine/ai';
 import { extractBearer, verifyAccessUser } from '../../../lib/authGate';
 import { hit, clientIp } from '../../../lib/rateLimit';
 import { buildSupportPrompt, cleanSupportLang, fallbackAnswer } from '../../../lib/supportKnowledge';
+import { isExempt } from '../../../lib/quota';
+import { loadAccount, formatAccount } from '../../../lib/supportAccount';
 import { cleanMessages, transcript } from '../../../lib/supportChat';
 
 const DAY = 24 * 3600 * 1000;
@@ -28,7 +30,8 @@ export async function POST(req: NextRequest) {
   if (!hit(`support:day:${id}`, user ? USER_PER_DAY : GUEST_PER_DAY, DAY)) return NextResponse.json({ error: 'daily_limit' }, { status: 429 });
 
   try {
-    const r = await generateResponse({ systemPrompt: buildSupportPrompt(lang), userText: transcript(msgs), temperature: 0.2, maxTokens: 400 });
+    const account = user ? formatAccount(await loadAccount(user.id, isExempt(user.email)), lang) : undefined;
+    const r = await generateResponse({ systemPrompt: buildSupportPrompt(lang, account), userText: transcript(msgs), temperature: 0.2, maxTokens: 400 });
     const answer = r.text.replace(/^\s*ASSISTANT:\s*/i, '').trim().slice(0, 1200);
     return NextResponse.json(answer ? { answer } : { answer: fallbackAnswer(lang), fallback: true });
   } catch {
