@@ -16,7 +16,7 @@ export default async function ProfessionPage(props: { params: Promise<{ professi
   if (!p) notFound();
   const lang = await getLang();
   return (
-    <main style={{ backgroundImage: `radial-gradient(900px 400px at 50% -100px, ${p.color}22, transparent)` }} className="min-h-screen bg-[#020617] text-[#f1f5f9]" dir={dirOf(lang)}>
+    <main style={{ backgroundImage: `radial-gradient(900px 400px at 50% -100px, ${p.color}22, transparent)` }} className="fx-aurora min-h-screen bg-[#020617] text-[#f1f5f9]" dir={dirOf(lang)}>
       <header className="border-b border-[rgba(255,255,255,0.1)]" style={{ background: `linear-gradient(135deg, #0f172a 0%, ${p.color}66 140%)` }}>
         <div className="mx-auto max-w-6xl px-5 py-8">
           <Link href="/" className="inline-flex items-center gap-1 text-sm font-semibold text-[#e2e8f0] hover:underline">

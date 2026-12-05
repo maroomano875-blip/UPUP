@@ -35,11 +35,11 @@ export default async function Home() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#020617] text-[#f1f5f9]" dir={dirOf(lang)}>
+    <main className="fx-aurora min-h-screen bg-[#020617] text-[#f1f5f9]" dir={dirOf(lang)}>
       <header className="bg-gradient-to-br from-[#0f172a] via-[#0f172a] to-[#1e1b4b] border-b border-[rgba(255,255,255,0.1)]">
         <div className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
           <p className="text-sm text-[#a5b4fc]">UPAP · Universal Professions AI Platform</p>
-          <h1 className="mt-2 text-3xl sm:text-5xl font-bold leading-tight">{T('home.title')}</h1>
+          <h1 className="fx-title mt-2 text-3xl sm:text-5xl font-bold leading-tight">{T('home.title')}</h1>
           <p className="mt-3 max-w-2xl text-[#cbd5e1] leading-8">
             {T('home.intro')}
           </p>

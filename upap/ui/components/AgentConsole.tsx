@@ -5,7 +5,7 @@ const Line = ({ k, v, c }: { k?: string; v: string; c?: string }) => (
 );
 export default function AgentConsole({ lang = 'ar' }: { lang?: Lang }) {
   return (
-    <section dir="ltr" aria-label={t(lang, 'home.console.aria')} className="overflow-hidden rounded-xl border border-[rgba(255,255,255,0.12)] bg-[#050b18] font-mono text-sm">
+    <section dir="ltr" aria-label={t(lang, 'home.console.aria')} className="fx-keepdark overflow-hidden rounded-xl border border-[rgba(255,255,255,0.12)] bg-[#050b18] font-mono text-sm">
       <div className="flex items-center justify-between border-b border-[rgba(255,255,255,0.1)] bg-[#0c1426] px-4 py-3 text-xs text-[#94a3b8]">
         <span>UPAP Agent Console — accounting.invoice-reader</span>
         <span className="flex gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" /><i className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /><i className="h-2.5 w-2.5 rounded-full bg-[#22c55e]" /></span>

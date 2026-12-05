@@ -53,7 +53,7 @@ export default function AuthBadge() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={t('menu.open')} aria-expanded={open}
-        className="fixed top-3 end-3 z-50 grid h-11 w-11 place-items-center rounded-full border border-[rgba(255,255,255,0.25)] bg-[#0f172a] text-[#f1f5f9] shadow-lg">
+        className="fx-pin fixed top-3 end-3 z-50 grid h-11 w-11 place-items-center rounded-full border border-[rgba(255,255,255,0.25)] bg-[#0f172a] text-[#f1f5f9] shadow-lg">
         <span aria-hidden className="space-y-1.5">
           <span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" />
         </span>

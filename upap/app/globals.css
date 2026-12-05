@@ -26,7 +26,7 @@
 html { scroll-behavior: smooth; }
 body {
   font-family: var(--ff-body);
-  background: var(--paper);
+  background: #020617;
   color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -77,3 +77,69 @@ body {
   .fx-aurora::before, .fx-aurora::after, .fx-rise, .fx-pop, .fx-glow, .fx-dot, .fx-toast, .fx-bounce, .fx-dotburst, .fx-float, .fx-fill, .fx-backdrop { animation: none !important; }
   .fx-bar { animation-duration: 0s !important; }
 }
+:root { color-scheme: dark; }
+
+/* ── حيوية عامة: كل الحركات تُعطَّل عند «تقليل الحركة» ── */
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .45s ease, color .45s ease, border-color .45s ease !important; }
+body { animation: fx-backdrop .5s ease-out both; }
+button, a, select, input { transition: transform .18s ease, box-shadow .25s ease, background-color .25s ease, border-color .25s ease, color .25s ease, opacity .2s ease; }
+@media (hover: hover) {
+  main a[class*="rounded-xl"]:hover, main a[class*="rounded-2xl"]:hover, main button[class*="rounded-xl"]:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -14px rgba(224,180,90,.55); }
+  button[class*="rounded"]:not(:disabled):not([class*="fixed"]):hover { transform: translateY(-1px); }
+}
+/* لمعان يمرّ على أزرار الذهب الأساسية */
+a.bg-\[\#e0b45a\], button.bg-\[\#e0b45a\] { position: relative; overflow: hidden; isolation: isolate; }
+a.bg-\[\#e0b45a\]::after, button.bg-\[\#e0b45a\]::after {
+  content: ''; position: absolute; inset-block: 0; width: 45%; inset-inline-start: -60%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: fx-shine 4.5s ease-in-out infinite;
+}
+@keyframes fx-shine { 0%, 62% { inset-inline-start: -60%; } 100% { inset-inline-start: 140%; } }
+/* عنوان بتدرّج متحرك */
+.fx-title { background: linear-gradient(100deg, #f1f5f9 20%, #e0b45a 45%, #a5b4fc 60%, #f1f5f9 80%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fx-title 7s linear infinite; }
+@keyframes fx-title { to { background-position: -250% 0; } }
+/* ظهور تدريجي عند التمرير (تحسين تدريجي: المتصفحات القديمة تعرض المحتوى مباشرة) */
+@supports (animation-timeline: view()) {
+  main section, main .fx-reveal { animation: fx-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+}
+/* زر تبديل الوضع */
+.fx-theme-btn:hover .fx-theme-ico { transform: rotate(25deg) scale(1.1); }
+.fx-theme-ico { display: inline-block; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes fx-spin-in { from { transform: rotate(-90deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.fx-spin-in { animation: fx-spin-in .45s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  body, .fx-title, .fx-spin-in, a.bg-\[\#e0b45a\]::after, button.bg-\[\#e0b45a\]::after, main section, main .fx-reveal { animation: none !important; }
+  html.theme-anim *, button, a { transition: none !important; }
+}
+
+/* ── طبقة خلفية حيّة ثابتة خلف كل الصفحات: كتل ضوئية تتحرك + جسيمات صاعدة ── */
+main.bg-\[\#020617\] { background-color: transparent !important; }
+.fx-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.fx-bg i { position: absolute; border-radius: 50%; filter: blur(55px); opacity: .4; will-change: transform; }
+.fx-bg i:nth-child(1) { width: 65vmax; height: 65vmax; top: -22vmax; inset-inline-start: -18vmax; background: radial-gradient(circle, #e0b45a 0%, transparent 65%); animation: fx-drift 13s ease-in-out infinite alternate; }
+.fx-bg i:nth-child(2) { width: 70vmax; height: 70vmax; bottom: -28vmax; inset-inline-end: -20vmax; background: radial-gradient(circle, #6366f1 0%, transparent 65%); animation: fx-drift 17s ease-in-out infinite alternate-reverse; }
+.fx-bg i:nth-child(3) { width: 45vmax; height: 45vmax; top: 35%; inset-inline-start: 30%; background: radial-gradient(circle, #14b8a6 0%, transparent 65%); opacity: .16; animation: fx-drift 21s ease-in-out infinite alternate; }
+.fx-bg b { position: absolute; bottom: -12px; width: 8px; height: 8px; border-radius: 50%; background: #e0b45a; box-shadow: 0 0 10px 2px rgba(224,180,90,.7); opacity: 0; animation: fx-up linear infinite; }
+@keyframes fx-up { 0% { transform: translate3d(0,0,0) scale(.6); opacity: 0; } 12% { opacity: .9; } 100% { transform: translate3d(var(--sx,20px),-105vh,0) scale(1.1); opacity: 0; } }
+/* الرأس والبطاقات شبه شفافة فتظهر الحركة خلفها */
+.bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(15,23,42,.88), rgba(30,27,75,.78)); }
+[class*="bg-[rgba(15,23,42"] { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@media (prefers-reduced-motion: reduce) { .fx-bg i, .fx-bg b { animation: none !important; } .fx-bg b { display: none; } }
+
+/* ── الوضع الرمادي الغامق (data-theme="gray" على html): نفس النصوص الفاتحة، والأسطح رمادية بدل الكحلي ── */
+[data-theme="gray"] body { background: #2b3036; }
+[data-theme="gray"] .bg-\[\#0f172a\] { background-color: #3a4048; }
+[data-theme="gray"] .bg-\[\#0b1224\] { background-color: #343a41; }
+[data-theme="gray"] .bg-\[\#020617\] { background-color: #2f353b; }
+[data-theme="gray"] [class*="bg-[rgba(15,23,42"] { background-color: rgba(62,68,77,.85); }
+[data-theme="gray"] [class*="bg-[rgba(2,6,23"] { background-color: rgba(40,45,52,.9); }
+[data-theme="gray"] .fixed.inset-0[class*="bg-[rgba(2,6,23"], [data-theme="gray"] .absolute.inset-0[class*="bg-[rgba(2,6,23"] { background-color: rgba(10,12,16,.7); }
+[data-theme="gray"] .fx-card { background: rgba(58,64,72,.82); border-color: rgba(255,255,255,.14); box-shadow: 0 20px 50px -20px rgba(0,0,0,.55); }
+[data-theme="gray"] .bg-gradient-to-br { background-image: linear-gradient(135deg, rgba(58,64,73,.92), rgba(72,78,90,.85)); }
+[data-theme="gray"] header[style*="#0f172a 0%"] { background: linear-gradient(135deg, #3a4048 0%, #30353c 100%) !important; }
+[data-theme="gray"] a[style*="#0f172acc"] { background: linear-gradient(160deg, rgba(255,255,255,.07) 0%, rgba(58,64,72,.85) 70%) !important; }
+[data-theme="gray"] .fx-bg i { opacity: .22; filter: blur(55px) saturate(.55); }
+[data-theme="gray"] .fx-bg i:nth-child(3) { opacity: .1; }
+[data-theme="gray"] .fx-aurora::before, [data-theme="gray"] .fx-aurora::after { opacity: .18; }
+
+/* زرّا القائمة والوضع: ثابتان في مكانهما دائماً (لا ارتفاع عند اللمس ولا انتقال في الموضع) */
+.fx-pin, .fx-pin:hover, .fx-pin:active, .fx-pin:focus { position: fixed !important; top: .75rem !important; transform: none !important; translate: none !important; transition: background-color .25s ease, border-color .25s ease !important; }
