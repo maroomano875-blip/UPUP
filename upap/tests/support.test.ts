@@ -31,3 +31,11 @@ test('لقطة الحساب: خطة وتجربة وطلبات بالثلاث ل�
   assert.ok(buildSupportPrompt('ar', 'XYZ-FACT').includes('XYZ-FACT'));
   assert.ok(!buildSupportPrompt('ar').includes('ACCOUNT'));
 });
+
+import { buildEscalationMail } from '../lib/supportEscalate';
+test('بريد التحويل: يحوي المحادثة والبريد ويهرّب HTML', () => {
+  const m = buildEscalationMail('s@x.com', 'u@x.com', 'ar', [{ role: 'user', content: '<script>x</script> مشكلة' }], 'حالة');
+  assert.equal(m.to, 's@x.com');
+  assert.ok(m.text.includes('u@x.com') && m.text.includes('مشكلة'));
+  assert.ok(!m.html.includes('<script>') && m.html.includes('&lt;script&gt;'));
+});

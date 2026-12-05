@@ -10,6 +10,7 @@ export default function SupportChat({ onClose }: { onClose: () => void }) {
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const send = async () => {
@@ -35,6 +36,25 @@ export default function SupportChat({ onClose }: { onClose: () => void }) {
     setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
   };
 
+  // المرحلة 3: تحويل المحادثة إلى الدعم البشري بالبريد (للمسجَّلين)
+  const human = async () => {
+    if (busy || !msgs.length || sent) return;
+    setBusy(true);
+    let note = t('support.human_fail');
+    try {
+      const sb = getBrowserSupabase();
+      const token = sb ? (await sb.auth.getSession()).data.session?.access_token : undefined;
+      if (!token) note = t('support.human_login');
+      else {
+        const r = await fetch('/api/support/escalate', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ messages: msgs, lang }) });
+        if (r.ok) { note = t('support.human_sent'); setSent(true); }
+        else if (r.status === 429) note = t('support.human_limit');
+      }
+    } catch { /* يبقى نص الفشل */ }
+    setMsgs((m) => [...m, { role: 'assistant', content: note }]);
+    setBusy(false);
+  };
+
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t('support.title')}>
       <button type="button" aria-label={t('menu.close')} onClick={onClose} className="absolute inset-0 bg-[rgba(2,6,23,0.75)]" />
@@ -51,6 +71,9 @@ export default function SupportChat({ onClose }: { onClose: () => void }) {
           {busy && <div className="text-xs text-[#94a3b8]">{t('support.typing')}</div>}
           <div ref={endRef} />
         </div>
+        {msgs.length > 0 && !sent && (
+          <button type="button" onClick={human} disabled={busy} className="mx-3 mb-1 rounded-lg border border-[rgba(224,180,90,0.5)] py-1.5 text-xs font-semibold text-[#e0b45a] disabled:opacity-50">✉ {t('support.human')}</button>
+        )}
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2 border-t border-[rgba(255,255,255,0.1)] p-3">
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} dir="auto" placeholder={t('support.placeholder')}
             className="min-w-0 flex-1 rounded-lg border border-[rgba(255,255,255,0.2)] bg-transparent px-3 py-2 text-sm outline-none" />
