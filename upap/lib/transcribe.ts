@@ -36,16 +36,31 @@ export function cleanSttLang(v: unknown): string | undefined {
 
 export interface Segment { text?: string; no_speech_prob?: number; compression_ratio?: number; avg_logprob?: number }
 
-// Whisper يهلوس عند الصمت/الضجيج: نُسقط المقاطع المشكوك فيها بمؤشرات النموذج نفسه
-export function keepSegments(segs: Segment[]): string {
-  const ok = segs.filter((s) => {
+// نسبة الحروف اللاتينية إلى (لاتينية + عربية) في نص
+function latinShare(t: string): number {
+  const lat = (t.match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
+  const ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
+  return lat + ar ? lat / (lat + ar) : 0;
+}
+
+// Whisper يهلوس عند الصمت/الضجيج (جمل من لغات أخرى أو تكرار): نُسقط المقاطع المشكوك فيها
+// بمؤشرات النموذج نفسه، وبمخالفة اللغة المطلوبة، وبالتكرار، ثم نرفض النتيجة كلها إن كانت الثقة العامة ضعيفة.
+export function keepSegments(segs: Segment[], lang?: string): string {
+  const seen = new Set<string>();
+  const kept: Segment[] = [];
+  for (const s of segs) {
     const t = (s.text ?? '').trim();
-    if (!t) return false;
-    if ((s.no_speech_prob ?? 0) > 0.6 && (s.avg_logprob ?? 0) < -0.5) return false;
-    if ((s.compression_ratio ?? 0) > 2.4) return false; // تكرار مرضي
-    return true;
-  });
-  return ok.map((s) => s.text!.trim()).join(' ').replace(/\s+/g, ' ').trim().slice(0, MAX_TRANSCRIPT_CHARS);
+    if (!t) continue;
+    if ((s.no_speech_prob ?? 0) > 0.6 && (s.avg_logprob ?? 0) < -0.5) continue;
+    if ((s.compression_ratio ?? 0) > 2.4) continue; // تكرار مرضي
+    if (lang === 'ar' && latinShare(t) > 0.5) continue; // المطلوب عربية فجاء مقطع لاتيني = هلوسة غالباً
+    const norm = t.replace(/[\s.,!?؟،]+/g, ' ').trim();
+    if (norm.length >= 8) { if (seen.has(norm)) continue; seen.add(norm); }
+    kept.push(s);
+  }
+  const lp = kept.map((s) => s.avg_logprob).filter((x): x is number => typeof x === 'number');
+  if (lp.length && lp.reduce((a, b) => a + b, 0) / lp.length < -1.0) return ''; // عتبة Whisper نفسها للفشل
+  return kept.map((s) => s.text!.trim()).join(' ').replace(/\s+/g, ' ').trim().slice(0, MAX_TRANSCRIPT_CHARS);
 }
 
 async function viaGroq(buf: Buffer, kind: AudioKind, lang?: string): Promise<string> {
@@ -62,7 +77,7 @@ async function viaGroq(buf: Buffer, kind: AudioKind, lang?: string): Promise<str
   });
   if (!r.ok) throw new Error('groq ' + r.status);
   const d = (await r.json()) as { text?: string; segments?: Segment[] };
-  return Array.isArray(d.segments) ? keepSegments(d.segments) : String(d.text ?? '').trim().slice(0, MAX_TRANSCRIPT_CHARS);
+  return Array.isArray(d.segments) ? keepSegments(d.segments, lang) : String(d.text ?? '').trim().slice(0, MAX_TRANSCRIPT_CHARS);
 }
 
 async function viaCloudflare(buf: Buffer, lang?: string): Promise<string> {

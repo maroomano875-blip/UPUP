@@ -59,3 +59,20 @@ test('transcribe: بلا مفاتيح مزوّدين → unavailable', async () 
     if (k[2]) process.env.CLOUDFLARE_API_TOKEN = k[2];
   }
 });
+
+test('هلوسة Whisper: مقاطع لاتينية مع لغة عربية، وتكرار، وثقة ضعيفة', () => {
+  assert.equal(keepSegments([
+    { text: '50 Languages', avg_logprob: -0.3 },
+    { text: 'Você é da Europa?', avg_logprob: -0.4 },
+  ], 'ar'), '');
+  assert.equal(keepSegments([
+    { text: 'هل أنت من أمريكا؟', avg_logprob: -0.3 },
+    { text: 'هل أنت من أمريكا؟', avg_logprob: -0.3 },
+    { text: 'هل أنت من أمريكا؟', avg_logprob: -0.3 },
+  ], 'ar'), 'هل أنت من أمريكا؟');
+  assert.equal(keepSegments([{ text: 'كلام عربي طويل بما يكفي', avg_logprob: -1.4 }], 'ar'), '');
+  // اسم علامة لاتيني داخل جملة عربية يبقى
+  assert.equal(keepSegments([{ text: 'اشترى العميل جهاز iPhone بسعر مئة دولار', avg_logprob: -0.3 }], 'ar'), 'اشترى العميل جهاز iPhone بسعر مئة دولار');
+  // بلا لغة محددة: لا نسقط اللاتيني
+  assert.equal(keepSegments([{ text: 'Invoice number 125', avg_logprob: -0.2 }]), 'Invoice number 125');
+});
