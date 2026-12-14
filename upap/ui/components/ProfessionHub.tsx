@@ -176,6 +176,11 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
   const [audit, setAudit] = useState<Audit[]>([]);
   const [cName, setCName] = useState(''); const [cNote, setCNote] = useState(''); const [editing, setEditing] = useState('');
   const inp = useRef<HTMLInputElement>(null);
+  // التفريغ الصوتي: الصوت يُحوَّل إلى نص يراجعه المستخدم، ثم يصير ملف نص عادياً يمرّ بنفس مسار التحليل
+  const audioInp = useRef<HTMLInputElement>(null);
+  const [voice, setVoice] = useState<'idle' | 'busy' | 'review'>('idle');
+  const [voiceText, setVoiceText] = useState('');
+  const [voiceErr, setVoiceErr] = useState('');
 
   useEffect(() => { setClients(load<Client>(KEY_C)); setRuns(load<Run>(KEY_R)); }, []);
   useEffect(() => {
@@ -249,6 +254,35 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
     } finally { clearTimeout(to); }
   }
 
+  async function pickAudio(f: File | undefined) {
+    if (!f) return;
+    setVoiceErr('');
+    if (f.size > 4_300_000) { setVoiceErr(t('hub.voice.err.big')); return; }
+    setVoice('busy');
+    try {
+      const sb = getBrowserSupabase();
+      const token = sb ? (await sb.auth.getSession()).data.session?.access_token : undefined;
+      if (!token) throw new Error(t('auth.required'));
+      const fd = new FormData(); fd.append('file', f); fd.append('language', lang);
+      const r = await fetch('/api/transcribe', { method: 'POST', body: fd, headers: { Authorization: `Bearer ${token}` } });
+      if (r.status === 401) throw new Error(t('auth.required'));
+      let d: { text?: string; error?: string } = {};
+      try { d = await r.json(); } catch { /* رد غير متوقع */ }
+      if (!r.ok || !d.text) {
+        const k = d.error === 'too_big' ? 'big' : d.error === 'bad_audio' ? 'bad' : d.error === 'no_speech' ? 'none' : r.status === 429 ? 'limit' : 'fail';
+        throw new Error(t(`hub.voice.err.${k}`));
+      }
+      setVoiceText(d.text); setVoice('review');
+    } catch (e) {
+      setVoiceErr(e instanceof Error ? e.message : t('hub.voice.err.fail')); setVoice('idle');
+    }
+  }
+  function useVoiceText() {
+    const txt = voiceText.trim(); if (!txt) return;
+    setFile(new File([txt], 'voice-transcript.txt', { type: 'text/plain' }));
+    setSt('idle'); setVoice('idle'); setVoiceText('');
+  }
+
   function saveClient() {
     if (!cName.trim()) return;
     const next = editing ? clients.map((c) => (c.id === editing ? { ...c, name: cName.trim(), note: cNote.trim() } : c))
@@ -312,6 +346,24 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
                     className="w-full rounded-lg border-2 border-dashed border-[rgba(255,255,255,0.25)] px-4 py-7 text-center text-[#cbd5e1] hover:border-[rgba(255,255,255,0.5)]">
                     {file ? <b className="text-[#f1f5f9]" dir="auto">{file.name}</b> : t('hub.pickFile')}
                   </button>
+                  <input ref={audioInp} type="file" className="hidden" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.webm,.flac" onChange={(e) => { pickAudio(e.target.files?.[0]); e.target.value = ''; }} />
+                  {voice !== 'review' && (
+                    <button type="button" onClick={() => audioInp.current?.click()} disabled={voice === 'busy'}
+                      className="mt-3 w-full rounded-lg border px-4 py-2.5 text-sm font-semibold disabled:opacity-50" style={{ borderColor: p.color, color: p.color }}>
+                      {voice === 'busy' ? t('hub.voice.busy') : t('hub.voice.btn')}
+                    </button>
+                  )}
+                  {voiceErr && <div className={`mt-3 rounded-lg border px-4 py-2 text-sm ${sev.blocker}`} dir="auto">⚠ {voiceErr}</div>}
+                  {voice === 'review' && (
+                    <div className="mt-3">
+                      <p className="mb-2 text-xs leading-6 text-[#fcd34d]">{t('hub.voice.review')}</p>
+                      <textarea className={fieldCls} rows={7} dir="auto" value={voiceText} onChange={(e) => setVoiceText(e.target.value)} />
+                      <div className="mt-2 flex gap-2">
+                        <button type="button" onClick={useVoiceText} className="flex-1 rounded-lg py-2.5 text-sm font-bold text-[#020617]" style={{ background: p.color }}>{t('hub.voice.use')}</button>
+                        <button type="button" onClick={() => { setVoice('idle'); setVoiceText(''); }} className="rounded-lg border border-[rgba(255,255,255,0.2)] px-4 py-2.5 text-sm text-[#cbd5e1]">{t('hub.voice.cancel')}</button>
+                      </div>
+                    </div>
+                  )}
                   <textarea className={`${fieldCls} mt-3`} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('hub.notes.ph')} />
                   <select className={`${fieldCls} mt-3`} value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label={t('hub.client.label')}>
                     <option value="">{t('hub.client.none')}</option>
