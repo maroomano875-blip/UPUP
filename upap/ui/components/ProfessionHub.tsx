@@ -103,6 +103,55 @@ function Step({ n, title, color, children }: { n: number; title: string; color: 
   );
 }
 
+/* ---------- أسئلة المتابعة على النتيجة ---------- */
+function FollowUp({ output, ui }: { output: Out; ui: string }) {
+  const { t } = useI18n();
+  const [q, setQ] = useState('');
+  const [turns, setTurns] = useState<{ q: string; a: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  async function ask() {
+    const question = q.trim();
+    if (question.length < 2 || busy) return;
+    setBusy(true); setErr('');
+    try {
+      const sb = getBrowserSupabase();
+      const token = sb ? (await sb.auth.getSession()).data.session?.access_token : undefined;
+      if (!token) throw new Error(t('auth.required'));
+      const r = await fetch('/api/followup', {
+        method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, output, history: turns, lang: ui }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 401 ? t('auth.required') : (d.error === 'daily_limit' || d.error === 'rate_limited') ? t('hub.fu.limit') : t('hub.fu.fail'));
+      setTurns((x) => [...x, { q: question, a: String(d.answer ?? '') }]); setQ('');
+    } catch (e) { setErr(e instanceof Error ? e.message : t('hub.fu.fail')); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="mt-5 rounded-xl border border-[rgba(255,255,255,0.1)] p-4 print:hidden">
+      <div className="text-sm font-semibold">💬 {t('hub.fu.title')}</div>
+      <div className="mt-1 text-xs opacity-70">{t('hub.fu.note')}</div>
+      {turns.map((x, i) => (
+        <div key={i} className="mt-3 space-y-1 text-sm leading-7" dir="auto">
+          <div className="font-medium">{x.q}</div>
+          <div className="whitespace-pre-wrap opacity-90">{x.a}</div>
+        </div>
+      ))}
+      {err && <div className="mt-3 text-xs text-[#fca5a5]">⚠ {err}</div>}
+      <div className="mt-3 flex gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={600} dir="auto" placeholder={t('hub.fu.ph')}
+          onKeyDown={(e) => { if (e.key === 'Enter') ask(); }}
+          className="min-w-0 flex-1 rounded-lg border border-[rgba(255,255,255,0.2)] bg-transparent px-3 py-2 text-sm" />
+        <button type="button" onClick={ask} disabled={busy || q.trim().length < 2}
+          className="rounded-lg border border-[rgba(255,255,255,0.2)] px-3 py-2 text-sm disabled:opacity-50">{busy ? '…' : t('hub.fu.ask')}</button>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- عرض النتيجة ---------- */
 function Result({ data, color, localCur, locale, countryCode }: { data: Out; color: string; localCur: string; locale: string; countryCode: string }) {
   const { t, lang } = useI18n();
@@ -389,6 +438,7 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
                     </div>
                   )}
                   {st === 'done' && res && <div id="upap-print"><Result data={res} color={p.color} localCur={country.currency} locale={country.locale} countryCode={country.code} /></div>}
+                  {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <FollowUp key={JSON.stringify(res).length} output={res.output ?? {}} ui={ui} />}
                 </Step>
               </>
             )}
