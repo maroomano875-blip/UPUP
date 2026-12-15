@@ -73,6 +73,8 @@ export const fr: Dict = {
   'hub.noAgent': "Aucun agent n’est encore prêt pour ce métier. Voir l’onglet « Nouveaux agents ».",
   'hub.pickFile': "Touchez pour choisir un fichier (PDF, image, Word, Excel…)",
   'hub.notes.ph': "Note facultative : concentrez-vous sur la taxe ou sur la clause de résiliation…",
+  'hub.export.xls': "Télécharger Excel (CSV)",
+  'hub.export.pdf': "Enregistrer PDF / Imprimer",
   'plans.viewAll': "Voir toutes les offres",
   'hub.voice.btn': "🎙 Transcription vocale (fichier audio ou message vocal WhatsApp)",
   'hub.voice.busy': "Transcription en cours…",

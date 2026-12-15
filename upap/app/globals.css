@@ -150,3 +150,10 @@ main.bg-\[\#020617\] { background-color: transparent !important; }
 .fx-sway-wrap:hover .fx-sway, .fx-sway-wrap:active .fx-sway { animation-play-state: paused; }
 @keyframes fx-sway { to { transform: translateX(var(--sway, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .fx-sway-wrap { overflow-x: auto; } .fx-sway { animation: none !important; } }
+
+/* طباعة / حفظ PDF: تظهر النتيجة وحدها بخلفية بيضاء وخط أسود */
+@media print {
+  body * { visibility: hidden !important; }
+  #upap-print, #upap-print * { visibility: visible !important; color: #000 !important; background: #fff !important; border-color: #999 !important; box-shadow: none !important; animation: none !important; }
+  #upap-print { position: absolute; inset: 0 auto auto 0; width: 100%; }
+}

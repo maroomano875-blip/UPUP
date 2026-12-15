@@ -73,6 +73,8 @@ export const ar = {
   'hub.noAgent': "لا يوجد وكيل جاهز لهذه المهنة بعد. شاهد تبويب «وكلاء جدد».",
   'hub.pickFile': "اضغط لاختيار ملف (PDF، صورة، Word، Excel…)",
   'hub.notes.ph': "ملاحظة اختيارية: ركّز على الضريبة، أو على بند الفسخ…",
+  'hub.export.xls': "تنزيل Excel",
+  'hub.export.pdf': "حفظ PDF / طباعة",
   'plans.viewAll': "عرض كل الخطط",
   'hub.voice.btn': "🎙 تفريغ صوتي (ملف صوتي أو رسالة واتساب)",
   'hub.voice.busy': "جارٍ تفريغ الصوت…",
