@@ -4,6 +4,7 @@ import { COUNTRIES, VOLATILE, VERIFIED_COUNTRIES, isVerified } from '../data/cou
 import { LAYERS } from '../data/layers';
 import { loadStats } from '../lib/stats';
 import LegalLinks from '../ui/components/LegalLinks';
+import PlansMarquee from '../ui/components/PlansMarquee';
 import SubscribeCta from '../ui/components/SubscribeCta';
 import AgentConsole from '../ui/components/AgentConsole';
 import { t, dirOf } from '../lib/i18n';
@@ -163,6 +164,7 @@ export default async function Home() {
           </div>
         </section>
       </div>
+      <PlansMarquee />
       <footer className="space-y-3 border-t border-[rgba(255,255,255,0.1)] py-6 text-center text-xs text-[#64748b]">{T('home.footer')}<LegalLinks /></footer>
     </main>
   );

@@ -9,6 +9,7 @@ import UiLangSwitch from './UiLangSwitch';
 import LegalLinks from './LegalLinks';
 import SupportChat from './SupportChat';
 import ThemeToggle from './ThemeToggle';
+import PlansMarquee from './PlansMarquee';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
 
 export default function AuthBadge() {
@@ -103,6 +104,7 @@ export default function AuthBadge() {
             <ThemeToggle variant="row" />
 
             <div className="mt-auto space-y-4">
+              {!email && <PlansMarquee compact />}
               <button type="button" onClick={() => { setOpen(false); setHelp(true); }} className={item + ' w-full text-start'}>💬 {t('menu.help')}</button>
               <LegalLinks />
               {email && sb && (
