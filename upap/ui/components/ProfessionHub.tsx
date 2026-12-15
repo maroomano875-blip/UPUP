@@ -1,4 +1,5 @@
 'use client';
+import { toCsv, downloadCsv } from '../../lib/exportResult';
 import { useEffect, useRef, useState } from 'react';
 import type { Profession } from '../../data/catalog';
 import { SAMPLES, sampleLang } from '../../data/samples';
@@ -379,7 +380,15 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
                   )}
                   {st === 'done' && badge && <div className={`mt-4 rounded-lg border px-4 py-2 text-xs ${sev.info}`}>{badge}</div>}
                   {st === 'error' && <div className={`mt-4 rounded-lg border px-4 py-3 text-sm leading-7 ${sev.blocker}`} dir="auto">⚠ {err}</div>}
-                  {st === 'done' && res && <Result data={res} color={p.color} localCur={country.currency} locale={country.locale} countryCode={country.code} />}
+                  {st === 'done' && res && (
+                    <div className="mt-4 flex flex-wrap gap-2 print:hidden">
+                      <button type="button" onClick={() => downloadCsv(toCsv(res), `upap-${agent}-${new Date().toISOString().slice(0, 10)}.csv`)}
+                        className="rounded-lg border border-[rgba(255,255,255,0.2)] px-3 py-2 text-sm">📊 {t('hub.export.xls')}</button>
+                      <button type="button" onClick={() => window.print()}
+                        className="rounded-lg border border-[rgba(255,255,255,0.2)] px-3 py-2 text-sm">📄 {t('hub.export.pdf')}</button>
+                    </div>
+                  )}
+                  {st === 'done' && res && <div id="upap-print"><Result data={res} color={p.color} localCur={country.currency} locale={country.locale} countryCode={country.code} /></div>}
                 </Step>
               </>
             )}
