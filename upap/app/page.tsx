@@ -5,6 +5,7 @@ import { LAYERS } from '../data/layers';
 import { loadStats } from '../lib/stats';
 import LegalLinks from '../ui/components/LegalLinks';
 import PlansMarquee from '../ui/components/PlansMarquee';
+import SwayRow from '../ui/components/SwayRow';
 import SubscribeCta from '../ui/components/SubscribeCta';
 import AgentConsole from '../ui/components/AgentConsole';
 import { t, dirOf } from '../lib/i18n';
@@ -87,36 +88,30 @@ export default async function Home() {
 
         <section>
           <h2 className="text-xl font-bold mb-4">{T('home.reg.title')}</h2>
-          <div className="overflow-x-auto rounded-xl border border-[rgba(255,255,255,0.1)]">
-            <table className="w-full text-sm">
-              <thead className="bg-[#0f172a] text-[#94a3b8]">
-                <tr><th className="p-3 text-start">{T('home.reg.agent')}</th><th className="p-3 text-start">{T('home.reg.prof')}</th><th className="p-3 text-start">{T('home.reg.review')}</th><th className="p-3 text-start">{T('home.reg.state')}</th></tr>
-              </thead>
-              <tbody>
-                {agents.map((a) => (
-                  <tr key={a.slug} className="border-t border-[rgba(255,255,255,0.1)] bg-[rgba(15,23,42,0.5)]">
-                    <td className="p-3"><Link href={a.href} className="font-medium text-[#a5b4fc] hover:underline">{agentName(a, lang)}</Link></td>
-                    <td className="p-3">{a.profession.icon} {profName(a.profession, lang)}</td>
-                    <td className="p-3 text-[#cbd5e1]">{a.needsApproval ? T('home.reg.review2h') : T('home.reg.review2')}</td>
-                    <td className="p-3"><span className={`rounded-full border px-2 py-0.5 text-xs ${stateStyle.built}`}>{T('common.running')}</span></td>
-                  </tr>
-                ))}
-                {PROFESSIONS.filter((p) => p.status === 'planned').slice(0, 4).map((p) => (
-                  <tr key={p.slug} className="border-t border-[rgba(255,255,255,0.1)] bg-[rgba(15,23,42,0.3)] text-[#94a3b8]">
-                    <td className="p-3">{plannedName(p.planned_agents[0], lang)}</td><td className="p-3">{p.icon} {profName(p, lang)}</td><td className="p-3">—</td>
-                    <td className="p-3"><span className={`rounded-full border px-2 py-0.5 text-xs ${stateStyle.planned}`}>{T('common.planned')}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SwayRow speed={40}>
+            {agents.map((a) => (
+              <Link key={a.slug} href={a.href} className="block w-60 shrink-0 rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(15,23,42,0.7)] p-4 hover:border-[rgba(165,180,252,0.5)]">
+                <div className="font-medium text-[#a5b4fc]">{agentName(a, lang)}</div>
+                <div className="mt-2 text-sm">{a.profession.icon} {profName(a.profession, lang)}</div>
+                <div className="mt-1 text-xs text-[#cbd5e1]">{a.needsApproval ? T('home.reg.review2h') : T('home.reg.review2')}</div>
+                <span className={`mt-3 inline-block rounded-full border px-2 py-0.5 text-xs ${stateStyle.built}`}>{T('common.running')}</span>
+              </Link>
+            ))}
+            {PROFESSIONS.filter((p) => p.status === 'planned').slice(0, 4).map((p) => (
+              <div key={p.slug} className="w-60 shrink-0 rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(15,23,42,0.4)] p-4 text-[#94a3b8]">
+                <div>{plannedName(p.planned_agents[0], lang)}</div>
+                <div className="mt-2 text-sm">{p.icon} {profName(p, lang)}</div>
+                <span className={`mt-3 inline-block rounded-full border px-2 py-0.5 text-xs ${stateStyle.planned}`}>{T('common.planned')}</span>
+              </div>
+            ))}
+          </SwayRow>
         </section>
 
         <section>
           <h2 className="text-xl font-bold mb-4">{T('home.layers.title')}</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <SwayRow speed={35}>
             {LAYERS.map((l) => (
-              <div key={l.id} className="rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(15,23,42,0.7)] p-4">
+              <div key={l.id} className="w-64 shrink-0 rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(15,23,42,0.7)] p-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[#a5b4fc]">{l.id}</span>
                   <span className={`rounded-full border px-2 py-0.5 text-[11px] ${stateStyle[l.state]}`}>{T(`layer.${l.state}` as 'layer.built')}</span>
@@ -125,15 +120,15 @@ export default async function Home() {
                 <p className="mt-1 text-sm text-[#94a3b8] leading-6">{T(`layer.${l.id}.desc` as 'layer.L0.desc')}</p>
               </div>
             ))}
-          </div>
+          </SwayRow>
         </section>
 
         <section>
           <h2 className="text-xl font-bold mb-1">{T('home.comp.title')}</h2>
           <p className="text-sm text-[#94a3b8] mb-4">{T('home.comp.sub')}</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <SwayRow speed={50}>
             {COUNTRIES.map((c) => (
-              <div key={c.code} className="rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(15,23,42,0.7)] p-4">
+              <div key={c.code} className="w-72 shrink-0 rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(15,23,42,0.7)] p-4">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">{c.flag} {countryName(c.code, lang, c.name_ar)}</span>
                   <span className="rounded-md bg-[rgba(99,102,241,0.2)] px-2 py-0.5 text-xs text-[#c7d2fe]">{c.currency}</span>
@@ -147,7 +142,7 @@ export default async function Home() {
                 {VOLATILE.includes(c.currency) && <div className="mt-1 text-[11px] text-[#64748b]">{T('home.comp.volatile')}</div>}
               </div>
             ))}
-          </div>
+          </SwayRow>
         </section>
 
         <section>
@@ -163,8 +158,9 @@ export default async function Home() {
             ))}
           </div>
         </section>
+
+        <PlansMarquee />
       </div>
-      <PlansMarquee />
       <footer className="space-y-3 border-t border-[rgba(255,255,255,0.1)] py-6 text-center text-xs text-[#64748b]">{T('home.footer')}<LegalLinks /></footer>
     </main>
   );

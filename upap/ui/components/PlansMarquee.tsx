@@ -1,10 +1,11 @@
 'use client';
 // شريط الاشتراكات المتحرك: يظهر للزائر غير المسجَّل فقط (من لا جلسة له)، ويتحرك ذهاباً وإياباً.
 // الأسعار من جدول plans نفسه (قراءة عامة) فلا تكرار لأي رقم في الكود.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from './I18nProvider';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
+import SwayRow from './SwayRow';
 
 type Plan = { code: string; name: string; max_members: number; monthly_analyses: number; price_monthly_usdt: number | null };
 
@@ -12,8 +13,6 @@ export default function PlansMarquee({ compact = false }: { compact?: boolean })
   const { t } = useI18n();
   const [visitor, setVisitor] = useState(false);
   const [plans, setPlans] = useState<Plan[]>([]);
-  const wrap = useRef<HTMLDivElement>(null);
-  const row = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sb = getBrowserSupabase();
@@ -29,33 +28,17 @@ export default function PlansMarquee({ compact = false }: { compact?: boolean })
     return () => { alive = false; };
   }, []);
 
-  // مسافة الحركة = ما يفيض من الشريط عن إطاره، والاتجاه حسب اللغة (يمين↔يسار)
-  useEffect(() => {
-    const w = wrap.current, r = row.current;
-    if (!visitor || !w || !r) return;
-    const measure = () => {
-      const dist = Math.max(0, r.scrollWidth - w.clientWidth);
-      const rtl = getComputedStyle(w).direction === 'rtl';
-      r.style.setProperty('--sway', `${rtl ? dist : -dist}px`);
-      r.style.animationName = dist > 4 ? '' : 'none';
-    };
-    measure();
-    const ro = new ResizeObserver(measure); ro.observe(w);
-    return () => ro.disconnect();
-  }, [visitor, plans]);
-
   if (!visitor) return null;
   const nameOf = (p: Plan) => (['individual', 'small', 'medium', 'large'].includes(p.code) ? t(`plans.${p.code}` as never) : p.name);
 
   return (
-    <section aria-label={t('plans.title')} className={compact ? 'space-y-2' : 'space-y-3 py-2'}>
+    <section aria-label={t('plans.title')} className={`min-w-0 max-w-full overflow-hidden ${compact ? 'space-y-2' : 'space-y-3'}`}>
       <div className="flex items-center justify-between gap-2">
         <h2 className={compact ? 'text-sm font-bold text-[#e0b45a]' : 'text-xl font-bold'}>{t('plans.title')}</h2>
         <Link href="/subscribe" className="text-xs font-semibold text-[#e0b45a] underline">{t('plans.viewAll')}</Link>
       </div>
       <p className="text-xs text-[#94a3b8]">{t('plans.trialNote')}</p>
-      <div ref={wrap} className="fx-sway-wrap">
-        <div ref={row} className="fx-sway">
+      <SwayRow speed={30} gap="0.6rem">
           {plans.map((p) => (
             <Link key={p.code} href="/subscribe" className={`block shrink-0 rounded-xl border border-[rgba(224,180,90,0.45)] bg-[#0f172a] p-3 ${compact ? 'w-40' : 'w-52'}`}>
               <div className="font-bold text-[#e0b45a]">{nameOf(p)}</div>
@@ -65,8 +48,7 @@ export default function PlansMarquee({ compact = false }: { compact?: boolean })
               <div className="mt-1 text-xs leading-5 text-[#94a3b8]">{p.code === 'individual' ? t('plans.solo') : t('plans.members', { n: p.max_members })}<br />{t('plans.analyses', { n: p.monthly_analyses })}</div>
             </Link>
           ))}
-        </div>
-      </div>
+      </SwayRow>
     </section>
   );
 }
