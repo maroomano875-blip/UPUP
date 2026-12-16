@@ -48,6 +48,7 @@ export function sypBoth(amountInSypUnits: number, usdSypRate: number): { old: nu
 
 // عدد الخانات العشرية حسب العملة (الدينار الكويتي 3 والليرة السورية 0 ...) من Intl نفسه
 export function fmtMoney(n: number, cur: string, locale: string): string {
-  try { return new Intl.NumberFormat(locale, { style: 'currency', currency: cur }).format(n); }
+  // أرقام لاتينية دائماً لتتسق مع بقية الصفحة (ar-SY كانت تعرض ١٢٣ هندية)
+  try { return new Intl.NumberFormat(locale.includes('-u-') ? locale : `${locale}-u-nu-latn`, { style: 'currency', currency: cur }).format(n); }
   catch { return `${n.toFixed(2)} ${cur}`; }
 }

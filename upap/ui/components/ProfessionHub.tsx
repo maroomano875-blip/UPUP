@@ -8,6 +8,7 @@ import MedicalResult from './MedicalResult';
 import EngineeringResult from './EngineeringResult';
 import GenericResult from './GenericResult';
 import CurrencyEquiv from './CurrencyEquiv';
+import LandedCost from './LandedCost';
 import { currencyAdvisories } from '../../lib/currencyChecks';
 import { vatAdvisory } from '../../lib/vatCheck';
 import { verifyInvoice, verifyChecks, verifyDates } from '../../lib/verify';
@@ -380,6 +381,7 @@ function Result({ data, color, localCur, locale, countryCode }: { data: Out; col
           {rows.map(([k, v]) => (<div key={k}><dt className="text-xs text-[#94a3b8]">{k}</dt><dd className="text-[#f1f5f9]" dir="auto">{v || '—'}</dd></div>))}
         </dl>
         {!isContract && <CurrencyEquiv total={o.total} docCur={o.currency} localCur={localCur} locale={locale} />}
+        {!isContract && <LandedCost total={o.total} docCur={o.currency} localCur={localCur} locale={locale} />}
         {o.executive_summary_ar && <p className="mt-3 text-sm leading-7 text-[#cbd5e1]">{o.executive_summary_ar}</p>}
       </div>
       {isContract && (o.clauses as Out[]).map((c, i) => (
