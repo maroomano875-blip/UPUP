@@ -12,11 +12,19 @@ export const BaseOutputSchema = z.object({
 });
 
 // ── مخطط الفاتورة (وكيل المحاسبة) ───────────────────────
+// رقم اختياري متسامح: null أو نص غير رقمي يصبح غير موجود بدل رفض الفاتورة كلها
+const optNum = z.preprocess((v) => {
+  if (v === null || v === undefined || v === '') return undefined;
+  const n = typeof v === 'number' ? v : Number(String(v).replace(/[,\s]/g, ''));
+  return Number.isFinite(n) ? n : undefined;
+}, z.number().optional());
+
 export const LineItemSchema = z.object({
   description: z.string(),
   quantity: z.number(),
   unit_price: z.number(),
   total: z.number(),
+  discount: optNum, // خصم على مستوى البند (مبلغ)، اختياري
 });
 
 export const InvoiceOutputSchema = BaseOutputSchema.extend({
@@ -27,7 +35,10 @@ export const InvoiceOutputSchema = BaseOutputSchema.extend({
   due_date: z.string(),
   currency: z.string(),
   subtotal: z.number(),
+  discount: optNum,       // خصم على مستوى الفاتورة (مبلغ موجب)
   tax: z.number(),
+  shipping: optNum,       // الشحن/التوصيل
+  other_charges: optNum,  // رسوم أخرى (جمارك، خدمة، تأمين...)
   total: z.number(),
   line_items: z.array(LineItemSchema),
   category: z.string(),

@@ -44,9 +44,9 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 // الملاحظات تُرجَع كرموز وقيم، وتُصاغ جملةً بلغة الواجهة في lib/i18n/format.ts
 export type InvoiceIssue =
-  | { code: 'line'; n: number; q: number; u: number; calc: number; stated: number }
+  | { code: 'line'; n: number; q: number; u: number; calc: number; stated: number; disc?: number }
   | { code: 'itemsSum'; sum: number; sub: number }
-  | { code: 'total'; sub: number; tax: number; calc: number; stated: number }
+  | { code: 'total'; sub: number; tax: number; calc: number; stated: number; disc?: number; fees?: number }
   | { code: 'due' };
 
 // بنود الفاتورة: الكمية × السعر = إجمالي البند، ومجموع البنود = المجموع الفرعي
@@ -56,9 +56,10 @@ export function invoiceItemIssues(o: any, conv: Conv = 'en', seen?: { amb: boole
   const items = Array.isArray(o?.line_items) ? o.line_items : [];
   const tots: number[] = [];
   items.forEach((it: any, i: number) => {
-    const q = toNum(it?.quantity), u = toNum(it?.unit_price), t = toNum(it?.total);
+    const q = toNum(it?.quantity), u = toNum(it?.unit_price), t = toNum(it?.total), d = toNum(it?.discount) ?? 0;
     if (t !== null) tots.push(t);
-    if (q && u && t !== null && !near(q * u, t)) out.push({ code: 'line', n: i + 1, q, u, calc: r2(q * u), stated: t });
+    // الخصم على البند: نقبل أن المجموع محسوب بعد الخصم أو قبله (بعض الفواتير تعرض الصافي وبعضها الإجمالي)، ولا نتهم إلا إن لم يطابق أيٌّ منهما
+    if (q && u && t !== null && !near(q * u, t) && !(d > 0 && near(q * u - d, t))) out.push({ code: 'line', n: i + 1, q, u, calc: r2(d > 0 ? q * u - d : q * u), stated: t, ...(d > 0 ? { disc: d } : {}) });
   });
   const sub = toNum(o?.subtotal);
   const s = r2(tots.reduce((a, b) => a + b, 0));
@@ -71,7 +72,17 @@ function invoiceIssuesWith(o: any, conv: Conv, seen: { amb: boolean }): InvoiceI
   const toNum = (v: unknown) => { const p = parseNum(v, conv); if (p.ambiguous) seen.amb = true; return p.n; };
   const out = invoiceItemIssues(o, conv, seen);
   const sub = toNum(o?.subtotal), tax = toNum(o?.tax) ?? 0, tot = toNum(o?.total);
-  if (sub && tot && !near(sub + tax, tot)) out.push({ code: 'total', sub, tax, calc: r2(sub + tax), stated: tot });
+  const disc = Math.abs(toNum(o?.discount) ?? 0), fees = Math.abs(toNum(o?.shipping) ?? 0) + Math.abs(toNum(o?.other_charges) ?? 0);
+  if (sub && tot) {
+    // الإجمالي الصحيح قد يكون بصيغ مشروعة متعددة: الضريبة مضافة أو مشمولة في المجموع الفرعي، والخصم مخصوماً أو منعكساً أصلاً في المجموع الفرعي.
+    // لا نُعلن خطأً إلا إذا لم يطابق أيٌّ منها (الاتهام الخاطئ أسوأ من إغفال حالة نادرة).
+    const cands: number[] = [];
+    for (const withTax of tax > 0 ? [true, false] : [false]) for (const withDisc of disc > 0 ? [true, false] : [false]) cands.push(sub + (withTax ? tax : 0) - (withDisc ? disc : 0) + fees);
+    if (!cands.some((c) => near(c, tot))) {
+      const calc = r2(sub + tax - disc + fees);
+      out.push({ code: 'total', sub, tax, calc, stated: tot, ...(disc > 0 ? { disc } : {}), ...(fees > 0 ? { fees } : {}) });
+    }
+  }
   if (verifyDates([{ start: o?.invoice_date, end: o?.due_date }])[0].bad) out.push({ code: 'due' }); // بحسب تقويم الملف
   return out;
 }

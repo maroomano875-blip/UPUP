@@ -24,3 +24,13 @@ test('فشل الجلب يعيد null ولا يرمي', async () => {
   const second = (async (u: string) => (String(u).includes('pages.dev') ? { ok: true, json: async () => ({ date: '2026-11-10', usd: { eur: 2 } }) } : { ok: false })) as unknown as typeof fetch;
   assert.equal((await fetchRates(second))?.usd.eur, 2);
 });
+
+test('fmtMoney: أرقام لاتينية لكل لغات الدول (لا ١٢٣ هندية)', async () => {
+  const { fmtMoney } = await import('../lib/currency');
+  const { COUNTRIES } = await import('../data/countries');
+  for (const c of COUNTRIES) {
+    const s = fmtMoney(1234.5, c.currency, c.locale);
+    assert.ok(!/[٠-٩۰-۹]/.test(s), `${c.code}: ${s}`);
+    assert.ok(/1/.test(s), `${c.code}: ${s}`);
+  }
+});

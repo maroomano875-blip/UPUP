@@ -8,7 +8,9 @@ export function invoiceIssueText(i: InvoiceIssue, lang: Lang): string {
   switch (i.code) {
     case 'line': return t(lang, 'issue.line', { n: i.n, q: n(i.q), u: n(i.u), calc: n(i.calc), stated: n(i.stated) });
     case 'itemsSum': return t(lang, 'issue.itemsSum', { sum: n(i.sum), sub: n(i.sub) });
-    case 'total': return t(lang, 'issue.total', { sub: n(i.sub), tax: n(i.tax), calc: n(i.calc), stated: n(i.stated) });
+    case 'total': return i.disc || i.fees
+      ? t(lang, 'issue.total2', { sub: n(i.sub), disc: n(i.disc ?? 0), tax: n(i.tax), fees: n(i.fees ?? 0), calc: n(i.calc), stated: n(i.stated) })
+      : t(lang, 'issue.total', { sub: n(i.sub), tax: n(i.tax), calc: n(i.calc), stated: n(i.stated) });
     case 'due': return t(lang, 'issue.due');
   }
 }
