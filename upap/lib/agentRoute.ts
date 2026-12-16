@@ -5,6 +5,7 @@ import { createAgent } from "../core/factory/createAgent";
 import { readUpload, UnreadableFileError } from "./readUpload";
 import type { AgentConfig } from "../core/types/agent";
 import { recordAnalysis } from "./analysisHistory";
+import { loadHint } from "./corrections";
 import { consumeQuota, refundQuota, cleanTimeZone } from "./quota";
 
 // معرّف العميل التجريبي الثابت. لا نقبل client_id من المتصفح (انتحال هوية)؛ يُستبدل بالمصادقة لاحقاً.
@@ -44,6 +45,9 @@ export function makeAgentRoute(config: AgentConfig, label: string) {
       if (!quota.ok) {
         return NextResponse.json({ error: quota.code, code: quota.code, next_at: quota.nextAt }, { status: quota.status });
       }
+
+      // تصحيحات هذا المستخدم السابقة لهذا الوكيل (له وحده)؛ فشل تحميلها لا يمنع التحليل
+      extractedText += await loadHint(userId, label);
 
       const agent = await createAgent(config);
       let result;
