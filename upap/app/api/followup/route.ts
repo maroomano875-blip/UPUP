@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { extractBearer, verifyAccessUser } from '../../../lib/authGate';
 import { hit } from '../../../lib/rateLimit';
 import { generateResponse } from '../../../core/engine/ai';
+import { unwrapText } from '../../../lib/unwrapText';
 import { audit } from '../../../core/engine/audit';
 import { buildContext, cleanTurns, followupSystem, MAX_Q_CHARS } from '../../../lib/followup';
 
@@ -28,8 +29,8 @@ export async function POST(req: NextRequest) {
   const history = cleanTurns(body.history).map((h) => `س: ${h.q}\nج: ${h.a}`).join('\n\n');
   const userText = `نتيجة التحليل (JSON):\n${buildContext(body.output)}\n\n${history ? `الحوار السابق:\n${history}\n\n` : ''}سؤال المستخدم: ${question}`;
   try {
-    const r = await generateResponse({ systemPrompt: followupSystem(langName), userText, temperature: 0.2, maxTokens: 700 });
-    const answer = r.text.trim().slice(0, 3000);
+    const r = await generateResponse({ systemPrompt: followupSystem(langName), userText, temperature: 0.2, plainText: true, maxTokens: 700 });
+    const answer = unwrapText(r.text).slice(0, 3000);
     if (!answer) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
     await audit({ actor_id: user.id, action: 'followup.asked', resource_type: 'analysis', resource_id: 'transient', metadata: { q_chars: question.length, a_chars: answer.length, provider: r.provider } });
     return NextResponse.json({ answer });

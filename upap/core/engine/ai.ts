@@ -14,6 +14,7 @@ export interface AIRequest {
   temperature?: number;
   maxTokens?: number;
   avoidModels?: string[]; // نماذج جُرّبت وفشلت
+  plainText?: boolean;    // رد نصي عادي (أسئلة المتابعة/المقارنة/المسودات) لا JSON
 }
 
 export interface AIResponse {
@@ -235,7 +236,7 @@ async function callOneGemini(model: string, key: string, req: AIRequest): Promis
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts }],
-        generationConfig: { temperature: req.temperature ?? 0.1, responseMimeType: "application/json" },
+        generationConfig: { temperature: req.temperature ?? 0.1, ...(req.plainText ? {} : { responseMimeType: "application/json" }) },
       }),
     });
     if (!res.ok) throw new Error(`Gemini ${res.status} (${model}): ${(await res.text().catch(() => "")).slice(0, 140)}`);

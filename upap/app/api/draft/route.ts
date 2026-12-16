@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { extractBearer, verifyAccessUser } from '../../../lib/authGate';
 import { hit } from '../../../lib/rateLimit';
 import { generateResponse } from '../../../core/engine/ai';
+import { unwrapText } from '../../../lib/unwrapText';
 import { audit } from '../../../core/engine/audit';
 import { cleanKind, draftContext, draftSystem, MAX_NOTE } from '../../../lib/draft';
 
@@ -29,8 +30,8 @@ export async function POST(req: NextRequest) {
   const ctx = draftContext(body.output);
   const userText = `نتيجة التحليل (JSON):\n${ctx}${note ? `\n\nتوجيه إضافي من المستخدم: ${note}` : ''}`;
   try {
-    const r = await generateResponse({ systemPrompt: draftSystem(kind, langName), userText, temperature: 0.4, maxTokens: 1200 });
-    const draft = r.text.trim().slice(0, 6000);
+    const r = await generateResponse({ systemPrompt: draftSystem(kind, langName), userText, temperature: 0.4, plainText: true, maxTokens: 1200 });
+    const draft = unwrapText(r.text).slice(0, 6000);
     if (!draft) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
     await audit({ actor_id: user.id, action: 'draft.generated', resource_type: 'analysis', resource_id: 'transient', metadata: { kind, in_chars: ctx.length, out_chars: draft.length, provider: r.provider } });
     return NextResponse.json({ draft });
