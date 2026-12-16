@@ -579,7 +579,7 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
             </section>
             <section className={`${card} text-sm leading-7`}>
               <h3 className="mb-2 font-semibold">{t('hub.guar.title')}</h3>
-              <ul className="list-disc space-y-1 ps-5 text-[#94a3b8]">{(['1', '2', '3', '4'] as const).map((n) => <li key={n}>{t(`hub.guar.${n}` as 'hub.guar.1')}</li>)}</ul>
+              <ul className="list-disc space-y-1 ps-5 text-[#94a3b8]">{(['1', '2', '3'] as const).map((n) => <li key={n}>{t(`hub.guar.${n}` as 'hub.guar.1')}</li>)}</ul>
             </section>
           </aside>
         </div>
