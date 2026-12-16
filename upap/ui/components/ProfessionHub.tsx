@@ -209,6 +209,66 @@ function Compare({ output, slug, country, lang, notes, ui }: { output: Out; slug
   );
 }
 
+/* ---------- صياغة مسودة ---------- */
+function Draft({ output, ui }: { output: Out; ui: string }) {
+  const { t } = useI18n();
+  const [kind, setKind] = useState<'reply' | 'amend' | 'summary'>('reply');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [text, setText] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  async function go() {
+    if (busy) return;
+    setBusy(true); setErr(''); setText(''); setCopied(false);
+    try {
+      const sb = getBrowserSupabase();
+      const token = sb ? (await sb.auth.getSession()).data.session?.access_token : undefined;
+      if (!token) throw new Error(t('auth.required'));
+      const r = await fetch('/api/draft', {
+        method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, output, note, lang: ui }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 401 ? t('auth.required') : (d.error === 'daily_limit' || d.error === 'rate_limited') ? t('hub.fu.limit') : t('hub.fu.fail'));
+      setText(String(d.draft ?? ''));
+    } catch (e) { setErr(e instanceof Error ? e.message : t('hub.fu.fail')); }
+    finally { setBusy(false); }
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* المستخدم ينسخ يدوياً */ }
+  }
+
+  return (
+    <div className="mt-5 rounded-xl border border-[rgba(255,255,255,0.1)] p-4 print:hidden">
+      <div className="text-sm font-semibold">✍️ {t('hub.dr.title')}</div>
+      <div className="mt-1 text-xs opacity-70">{t('hub.dr.note')}</div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {(['reply', 'amend', 'summary'] as const).map((k) => (
+          <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k}
+            className={`rounded-lg border px-3 py-1.5 text-xs ${kind === k ? 'border-[rgba(165,180,252,0.8)] bg-[rgba(99,102,241,0.2)]' : 'border-[rgba(255,255,255,0.2)]'}`}>{t(`hub.dr.${k}` as 'hub.dr.reply')}</button>
+        ))}
+      </div>
+      <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} dir="auto" placeholder={t('hub.dr.ph')}
+        className="mt-3 w-full rounded-lg border border-[rgba(255,255,255,0.2)] bg-transparent px-3 py-2 text-sm" />
+      <button type="button" onClick={go} disabled={busy}
+        className="mt-3 rounded-lg border border-[rgba(255,255,255,0.2)] px-3 py-2 text-sm disabled:opacity-50">{busy ? '…' : t('hub.dr.go')}</button>
+      {err && <div className="mt-3 text-xs text-[#fca5a5]">⚠ {err}</div>}
+      {text && (
+        <div className="mt-3 space-y-2">
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} dir="auto"
+            className="w-full rounded-lg border border-[rgba(255,255,255,0.2)] bg-transparent p-3 text-sm leading-7" />
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={copy} className="rounded-lg border border-[rgba(255,255,255,0.2)] px-3 py-1.5 text-xs">{copied ? '✓' : t('hub.dr.copy')}</button>
+            <span className="text-xs opacity-70">{t('hub.dr.warn')}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ---------- عرض النتيجة ---------- */
 function Result({ data, color, localCur, locale, countryCode }: { data: Out; color: string; localCur: string; locale: string; countryCode: string }) {
   const { t, lang } = useI18n();
@@ -496,6 +556,7 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
                   )}
                   {st === 'done' && res && <div id="upap-print"><Result data={res} color={p.color} localCur={country.currency} locale={country.locale} countryCode={country.code} /></div>}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <FollowUp key={JSON.stringify(res).length} output={res.output ?? {}} ui={ui} />}
+                  {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <Draft key={'d' + JSON.stringify(res).length} output={res.output ?? {}} ui={ui} />}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && !badge && <Compare key={'c' + JSON.stringify(res).length} output={res.output ?? {}} slug={cur?.slug ?? agent} country={code} lang={lang} notes={notes} ui={ui} />}
                 </Step>
               </>
