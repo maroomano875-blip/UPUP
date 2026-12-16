@@ -269,6 +269,79 @@ function Draft({ output, ui }: { output: Out; ui: string }) {
   );
 }
 
+/* ---------- تصحيحاتك: يتعلّم منها النظام ---------- */
+function Corrections({ agent, country }: { agent: string; country: string }) {
+  const { t } = useI18n();
+  const [items, setItems] = useState<{ id: string; note: string }[]>([]);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  async function tok() { const sb = getBrowserSupabase(); return sb ? (await sb.auth.getSession()).data.session?.access_token : undefined; }
+  const fail = (code?: string) => code === 'not_ready' ? t('hub.cor.notready') : code === 'cap_reached' ? t('hub.cor.cap') : code === 'rate_limited' ? t('hub.fu.limit') : t('hub.fu.fail');
+
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      try {
+        const tk = await tok(); if (!tk) return;
+        const r = await fetch(`/api/corrections?agent=${encodeURIComponent(agent)}`, { headers: { Authorization: `Bearer ${tk}` } });
+        const d = await r.json().catch(() => ({}));
+        if (!off && r.ok) setItems(d.items ?? []);
+      } catch { /* القائمة اختيارية */ }
+    })();
+    return () => { off = true; };
+  }, [agent]);
+
+  async function save() {
+    const n = note.trim(); if (n.length < 3 || busy) return;
+    setBusy(true); setErr('');
+    try {
+      const tk = await tok(); if (!tk) throw new Error(t('auth.required'));
+      const r = await fetch('/api/corrections', { method: 'POST', headers: { Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ agent, note: n, country }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(fail(d.error));
+      setItems((x) => [d.item, ...x]); setNote('');
+    } catch (e) { setErr(e instanceof Error ? e.message : t('hub.fu.fail')); }
+    finally { setBusy(false); }
+  }
+  async function del(id: string) {
+    try {
+      const tk = await tok(); if (!tk) return;
+      const r = await fetch(`/api/corrections?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${tk}` } });
+      if (r.ok) setItems((x) => x.filter((i) => i.id !== id));
+    } catch { /* يُعاد المحاولة يدوياً */ }
+  }
+
+  return (
+    <div className="mt-5 rounded-xl border border-[rgba(255,255,255,0.1)] p-4 print:hidden">
+      <div className="text-sm font-semibold">🎯 {t('hub.cor.title')}</div>
+      <div className="mt-1 text-xs opacity-70">{t('hub.cor.note')}</div>
+      <div className="mt-3 flex gap-2">
+        <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} dir="auto" placeholder={t('hub.cor.ph')}
+          onKeyDown={(e) => { if (e.key === 'Enter') save(); }}
+          className="min-w-0 flex-1 rounded-lg border border-[rgba(255,255,255,0.2)] bg-transparent px-3 py-2 text-sm" />
+        <button type="button" onClick={save} disabled={busy || note.trim().length < 3}
+          className="rounded-lg border border-[rgba(255,255,255,0.2)] px-3 py-2 text-sm disabled:opacity-50">{busy ? '…' : t('hub.cor.save')}</button>
+      </div>
+      {err && <div className="mt-2 text-xs text-[#fca5a5]">⚠ {err}</div>}
+      {items.length > 0 && (
+        <div className="mt-3">
+          <div className="text-xs opacity-70">{t('hub.cor.saved', { n: items.length })}</div>
+          <ul className="mt-1 space-y-1">
+            {items.map((i) => (
+              <li key={i.id} className="flex items-start gap-2 text-sm" dir="auto">
+                <span className="min-w-0 flex-1 break-words">• {i.note}</span>
+                <button type="button" onClick={() => del(i.id)} aria-label={t('hub.cor.del')} className="shrink-0 text-xs opacity-70 hover:opacity-100">✕</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ---------- عرض النتيجة ---------- */
 function Result({ data, color, localCur, locale, countryCode }: { data: Out; color: string; localCur: string; locale: string; countryCode: string }) {
   const { t, lang } = useI18n();
@@ -556,6 +629,7 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
                   )}
                   {st === 'done' && res && <div id="upap-print"><Result data={res} color={p.color} localCur={country.currency} locale={country.locale} countryCode={country.code} /></div>}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <FollowUp key={JSON.stringify(res).length} output={res.output ?? {}} ui={ui} />}
+                  {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <Corrections key={'k' + agent} agent={cur?.slug ?? agent} country={code} />}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <Draft key={'d' + JSON.stringify(res).length} output={res.output ?? {}} ui={ui} />}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && !badge && <Compare key={'c' + JSON.stringify(res).length} output={res.output ?? {}} slug={cur?.slug ?? agent} country={code} lang={lang} notes={notes} ui={ui} />}
                 </Step>
