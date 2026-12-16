@@ -25,8 +25,8 @@ export default function CurrencyEquiv({ total, docCur, localCur, locale }: { tot
     const b = sypBoth(v, r.usd.syp);
     return (
       <div className="mt-3 rounded-lg border border-[rgba(255,255,255,0.1)] px-3 py-2 text-sm text-[#e2e8f0]" dir="auto">
-        <div>≈ {fmtMoney(b.old, 'SYP', locale)} — {t('money.syp.old')}</div>
         <div>≈ {fmtMoney(b.neu, 'SYP', locale)} — {t('money.syp.new')}</div>
+        <div className="text-xs text-[#94a3b8]">≈ {fmtMoney(b.old, 'SYP', locale)} — {t('money.syp.old')}</div>
         <div className="mt-1 text-xs text-[#94a3b8]">{note}</div>
       </div>
     );

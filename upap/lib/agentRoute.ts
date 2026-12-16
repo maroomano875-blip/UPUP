@@ -46,6 +46,8 @@ export function makeAgentRoute(config: AgentConfig, label: string) {
         return NextResponse.json({ error: quota.code, code: quota.code, next_at: quota.nextAt }, { status: quota.status });
       }
 
+      // سوريا: حُذف صفران من الليرة في 2026-01-01. نخبر الوكيل ألا يعدّ الفرق خطأً ولا يحوّل بين القديمة والجديدة
+      if (country === "SY") extractedText += "\n\n[سياق: الليرة السورية الجديدة (حُذف منها صفران في 2026-01-01) هي الشائعة الآن، والفواتير بها أو بالدولار. اذكر العملة كما وردت في المستند، ولا تحوّل بين القديمة والجديدة، ولا تعدّ اختلاف الحجم بينهما خطأً.]";
       // تصحيحات هذا المستخدم السابقة لهذا الوكيل (له وحده)؛ فشل تحميلها لا يمنع التحليل
       extractedText += await loadHint(userId, label);
 
