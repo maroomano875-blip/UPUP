@@ -1,5 +1,6 @@
 'use client';
 import { toCsv, downloadCsv } from '../../lib/exportResult';
+import { adjustConfidence } from '../../lib/confidence';
 import { useEffect, useRef, useState } from 'react';
 import type { Profession } from '../../data/catalog';
 import { SAMPLES, sampleLang } from '../../data/samples';
@@ -9,7 +10,7 @@ import GenericResult from './GenericResult';
 import CurrencyEquiv from './CurrencyEquiv';
 import { currencyAdvisories } from '../../lib/currencyChecks';
 import { vatAdvisory } from '../../lib/vatCheck';
-import { verifyInvoice } from '../../lib/verify';
+import { verifyInvoice, verifyChecks, verifyDates } from '../../lib/verify';
 import { invoiceIssueText, curAdvisoryText, vatAdvisoryText } from '../../lib/i18n/format';
 import { useI18n } from './I18nProvider';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
@@ -346,22 +347,29 @@ function Corrections({ agent, country }: { agent: string; country: string }) {
 function Result({ data, color, localCur, locale, countryCode }: { data: Out; color: string; localCur: string; locale: string; countryCode: string }) {
   const { t, lang } = useI18n();
   const o: Out = data.output ?? {};
-  const conf = Math.round((data.confidence_score ?? 0) * 100);
+  const rawConf = Math.round((data.confidence_score ?? 0) * 100);
   const warnings: string[] = data.warnings ?? [];
   const isContract = Array.isArray(o.clauses);
+  // أخطاء يكتشفها الكود (حساب/تواريخ) تخفّض الثقة المعروضة، مع بيان السبب
+  const codeIssues = isContract || !Array.isArray(o.line_items) ? [] : verifyInvoice(o);
+  const badChecks = verifyChecks(o.checks).filter((c: any) => c.bad).length + verifyDates(o.date_checks).filter((d: any) => d.bad).length;
+  const issueCount = codeIssues.length + badChecks;
+  const conf = adjustConfidence(rawConf, issueCount);
+  const confNote = issueCount > 0 && conf < rawConf
+    ? <div className="mt-5 rounded-lg border border-[rgba(245,158,11,0.4)] bg-[rgba(245,158,11,0.1)] px-4 py-2 text-xs leading-6 text-[#fcd34d]">{t('hub.confDown', { n: issueCount, from: rawConf, to: conf })}</div> : null;
   if (isEmptyOut(o)) {
     return <div className={`mt-5 rounded-lg border px-4 py-3 text-sm leading-7 ${sev.blocker}`}>{t('hub.empty')}</div>;
   }
-  if (Array.isArray(o.sections)) return <GenericResult o={o} conf={conf} warnings={warnings} color={color} review={!!data.needs_human_review} />;
-  if (Array.isArray(o.boq_items)) return <EngineeringResult o={o} conf={conf} warnings={warnings} color={color} review={!!data.needs_human_review} />;
-  if (Array.isArray(o.tests)) return <MedicalResult o={o} conf={conf} warnings={warnings} color={color} review={!!data.needs_human_review} />;
+  if (Array.isArray(o.sections)) return <>{confNote}<GenericResult o={o} conf={conf} warnings={warnings} color={color} review={!!data.needs_human_review} /></>;
+  if (Array.isArray(o.boq_items)) return <>{confNote}<EngineeringResult o={o} conf={conf} warnings={warnings} color={color} review={!!data.needs_human_review} /></>;
+  if (Array.isArray(o.tests)) return <>{confNote}<MedicalResult o={o} conf={conf} warnings={warnings} color={color} review={!!data.needs_human_review} /></>;
   const rows: [string, string][] = isContract
     ? [[t('hub.row.law'), o.governing_law], [t('hub.row.jur'), o.jurisdiction], [t('hub.row.type'), o.contract_type]]
     : [[t('hub.row.vendor'), o.vendor_name], [t('hub.row.invNo'), o.invoice_number], [t('hub.row.date'), o.invoice_date], [t('hub.row.total'), `${o.total ?? ''} ${o.currency ?? ''}`.trim()], [t('hub.row.cat'), o.category], [t('hub.row.journal'), o.suggested_journal_entry?.debit_account && t('hub.row.debit', { v: o.suggested_journal_entry.debit_account })]]
       .map(([a, b]) => [a as string, b as string]);
-  const codeIssues = isContract ? [] : verifyInvoice(o);
   return (
     <div className="mt-5 space-y-3">
+      {confNote && <div className="-mb-2">{confNote}</div>}
       {data.needs_human_review && <div className="rounded-lg border border-[rgba(245,158,11,0.4)] bg-[rgba(245,158,11,0.1)] px-4 py-3 text-sm text-[#fcd34d]">{t('hub.needsReview')}</div>}
       <div className={card}>
         <div className="flex items-center justify-between">

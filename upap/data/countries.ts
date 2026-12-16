@@ -17,7 +17,7 @@ export const COUNTRIES: Country[] = [
   C('SA', 'السعودية', '🇸🇦', 'SAR', 'ar-SA', 'VAT 15% / ZATCA', 'rtl', 'Asia/Riyadh', ['PDPL-SA'], ['ar-SA', 'ar', 'en-US']),
   C('AE', 'الإمارات', '🇦🇪', 'AED', 'ar-AE', 'VAT 5%', 'rtl', 'Asia/Dubai', ['PDPL-AE'], ['ar', 'en-US']),
   C('EG', 'مصر', '🇪🇬', 'EGP', 'ar-EG', 'VAT 14% / الفاتورة الإلكترونية', 'rtl', 'Africa/Cairo', ['PDPL-EG'], ['ar-EG', 'ar', 'en-US']),
-  C('SY', 'سوريا', '🇸🇾', 'SYP', 'ar-SY', 'ضريبة دخل / رسوم', 'rtl', 'Asia/Damascus', ['قانون حماية البيانات (قيد الإعداد)'], ['ar-SY', 'ar'], true),
+  C('SY', 'سوريا', '🇸🇾', 'SYP', 'ar-SY', 'ضريبة دخل / رسوم', 'rtl', 'Asia/Damascus', ['قانون البيانات الشخصية الإلكترونية 12/2024'], ['ar-SY', 'ar'], true),
   C('JO', 'الأردن', '🇯🇴', 'JOD', 'ar-JO', 'ضريبة مبيعات 16%', 'rtl', 'Asia/Amman', ['PDPL-JO'], ['ar', 'en-US']),
   C('LB', 'لبنان', '🇱🇧', 'LBP', 'ar-LB', 'TVA 11%', 'rtl', 'Asia/Beirut', ['قانون المعاملات الإلكترونية'], ['ar', 'fr'], true),
   C('MA', 'المغرب', '🇲🇦', 'MAD', 'ar-MA', 'TVA 20%', 'rtl', 'Africa/Casablanca', ['Loi 09-08'], ['ar', 'fr']),

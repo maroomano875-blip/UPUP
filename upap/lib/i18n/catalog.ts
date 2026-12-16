@@ -95,7 +95,7 @@ const STATIC: Record<string, Record<'en' | 'fr', string>> = {
   'ضريبة مبيعات 18%': { en: 'Sales tax 18%', fr: 'Taxe sur les ventes 18 %' },
   'بدون VAT حالياً': { en: 'No VAT currently', fr: 'Pas de TVA actuellement' },
   'VAT 14% / الفاتورة الإلكترونية': { en: 'VAT 14% / e-invoicing', fr: 'TVA 14 % / facturation électronique' },
-  'قانون حماية البيانات (قيد الإعداد)': { en: 'Data protection law (in preparation)', fr: 'Loi sur la protection des données (en préparation)' },
+  'قانون البيانات الشخصية الإلكترونية 12/2024': { en: 'Electronic Personal Data Law 12/2024', fr: 'Loi 12/2024 sur les données personnelles électroniques' },
   'قانون المعاملات الإلكترونية': { en: 'Electronic transactions law', fr: 'Loi sur les transactions électroniques' },
 };
 export const staticText = (ar: string, lang: Lang) => (lang === 'ar' ? ar : STATIC[ar]?.[lang] ?? ar);

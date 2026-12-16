@@ -73,6 +73,7 @@ export const en: Dict = {
   'hub.noAgent': "No agent is ready for this profession yet. See the “New agents” tab.",
   'hub.pickFile': "Tap to choose a file (PDF, image, Word, Excel…)",
   'hub.notes.ph': "Optional note: focus on the tax, or on the termination clause…",
+  'hub.confDown': "Confidence lowered from {from}% to {to}% because the code found {n} error(s) in numbers or dates. Confidence reflects how clearly the document was read, not whether it is correct.",
   'hub.cor.title': "Teach the system: something wrong?",
   'hub.cor.note': "Write a short correction (e.g. “Our VAT is 5%, not 10%”). It is used as a hint in your future analyses for this agent only, and nobody else sees it. Don't write names or personal data. You can delete it anytime.",
   'hub.cor.ph': "e.g. “In our contracts late fees accrue daily, not monthly”",
