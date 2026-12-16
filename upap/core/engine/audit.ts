@@ -18,7 +18,8 @@ export type AuditAction =
   | "analysis.saved"
   | "summaries.purged"
   | "audio.transcribed"
-  | "followup.asked";
+  | "followup.asked"
+  | "documents.compared";
 
 interface AuditEntry {
   actor_id?: string;        // client_id أو "system"

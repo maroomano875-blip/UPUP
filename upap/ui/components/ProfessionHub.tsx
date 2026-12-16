@@ -152,6 +152,63 @@ function FollowUp({ output, ui }: { output: Out; ui: string }) {
   );
 }
 
+/* ---------- مقارنة مع مستند آخر ---------- */
+function Compare({ output, slug, country, lang, notes, ui }: { output: Out; slug: string; country: string; lang: string; notes: string; ui: string }) {
+  const { t } = useI18n();
+  const [f2, setF2] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [text, setText] = useState('');
+
+  async function go() {
+    if (!f2 || busy) return;
+    setBusy(true); setErr(''); setText('');
+    try {
+      const sb = getBrowserSupabase();
+      const token = sb ? (await sb.auth.getSession()).data.session?.access_token : undefined;
+      if (!token) throw new Error(t('auth.required'));
+      const f = await shrink(f2);
+      if (f.size > 4_300_000) throw new Error(t('hub.err.big'));
+      // 1) تحليل المستند الثاني بالمسار المعتاد (يُخصم من الحصة كأي تحليل)
+      const fd = new FormData();
+      fd.append('file', f); fd.append('country', country); fd.append('language', lang); fd.append('notes', notes);
+      try { fd.append('tz', Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { /* UTC */ }
+      const r1 = await fetch(`/api/agents/${slug}`, { method: 'POST', body: fd, headers: { Authorization: `Bearer ${token}` } });
+      const d1 = await r1.json().catch(() => ({}));
+      if (!r1.ok) {
+        const qk = quotaMessageKey((d1 as { code?: string }).code);
+        if (qk) { const nx = (d1 as { next_at?: string }).next_at; throw new Error(t(qk, { time: nx ? new Date(nx).toLocaleString(ui, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '' })); }
+        throw new Error(r1.status === 401 ? t('auth.required') : (d1 as { error?: string }).error || t('hub.err.failed'));
+      }
+      window.dispatchEvent(new Event('upap:analysis-done'));
+      // 2) مقارنة النتيجتين
+      const r2 = await fetch('/api/compare', {
+        method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ a: output, b: (d1 as { output?: Out }).output ?? {}, lang: ui }),
+      });
+      const d2 = await r2.json().catch(() => ({}));
+      if (!r2.ok) throw new Error((d2.error === 'daily_limit' || d2.error === 'rate_limited') ? t('hub.fu.limit') : t('hub.fu.fail'));
+      setText(String(d2.answer ?? ''));
+    } catch (e) { setErr(e instanceof Error ? e.message : t('hub.fu.fail')); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="mt-5 rounded-xl border border-[rgba(255,255,255,0.1)] p-4 print:hidden">
+      <div className="text-sm font-semibold">⚖️ {t('hub.cmp.title')}</div>
+      <div className="mt-1 text-xs opacity-70">{t('hub.cmp.note')}</div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <input type="file" accept="image/*,.pdf,.docx,.txt,.csv,.xlsx" onChange={(e) => { setF2(e.target.files?.[0] ?? null); setText(''); setErr(''); }}
+          className="min-w-0 flex-1 text-xs" />
+        <button type="button" onClick={go} disabled={!f2 || busy}
+          className="rounded-lg border border-[rgba(255,255,255,0.2)] px-3 py-2 text-sm disabled:opacity-50">{busy ? t('hub.cmp.busy') : t('hub.cmp.go')}</button>
+      </div>
+      {err && <div className="mt-3 text-xs text-[#fca5a5]">⚠ {err}</div>}
+      {text && <div className="mt-3 whitespace-pre-wrap text-sm leading-7" dir="auto">{text}</div>}
+    </div>
+  );
+}
+
 /* ---------- عرض النتيجة ---------- */
 function Result({ data, color, localCur, locale, countryCode }: { data: Out; color: string; localCur: string; locale: string; countryCode: string }) {
   const { t, lang } = useI18n();
@@ -439,6 +496,7 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
                   )}
                   {st === 'done' && res && <div id="upap-print"><Result data={res} color={p.color} localCur={country.currency} locale={country.locale} countryCode={country.code} /></div>}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <FollowUp key={JSON.stringify(res).length} output={res.output ?? {}} ui={ui} />}
+                  {st === 'done' && res && !isEmptyOut(res.output ?? {}) && !badge && <Compare key={'c' + JSON.stringify(res).length} output={res.output ?? {}} slug={cur?.slug ?? agent} country={code} lang={lang} notes={notes} ui={ui} />}
                 </Step>
               </>
             )}
