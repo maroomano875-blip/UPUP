@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { extractBearer, verifyAccessUser } from '../../../lib/authGate';
 import { hit } from '../../../lib/rateLimit';
 import { generateResponse } from '../../../core/engine/ai';
+import { unwrapText } from '../../../lib/unwrapText';
 import { audit } from '../../../core/engine/audit';
 import { compareSystem, sideContext } from '../../../lib/compare';
 
@@ -27,8 +28,8 @@ export async function POST(req: NextRequest) {
 
   const userText = `المستند أ — نتيجة التحليل:\n${sideContext(body.a)}\n\nالمستند ب — نتيجة التحليل:\n${sideContext(body.b)}`;
   try {
-    const r = await generateResponse({ systemPrompt: compareSystem(langName), userText, temperature: 0.2, maxTokens: 1100 });
-    const answer = r.text.trim().slice(0, 5000);
+    const r = await generateResponse({ systemPrompt: compareSystem(langName), userText, temperature: 0.2, plainText: true, maxTokens: 1100 });
+    const answer = unwrapText(r.text).slice(0, 5000);
     if (!answer) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
     await audit({ actor_id: user.id, action: 'documents.compared', resource_type: 'analysis', resource_id: 'transient', metadata: { a_chars: sideContext(body.a).length, b_chars: sideContext(body.b).length, out_chars: answer.length, provider: r.provider } });
     return NextResponse.json({ answer });
