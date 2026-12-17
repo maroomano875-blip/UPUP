@@ -215,7 +215,8 @@ async function readUploadRaw(b: Buffer, name = '', mime = ''): Promise<ReadResul
         const probe = await getDocumentProxy(new Uint8Array(b));
         if (probe.numPages > MAX_PDF_PAGES) throw new UnreadableFileError(`ملف PDF طويل جداً (${probe.numPages} صفحة، الحد ${MAX_PDF_PAGES}). أرسل الصفحات المهمة فقط.`);
       } catch (e) { if (e instanceof UnreadableFileError) throw e; /* ملف تالف: تتولاه المسارات التالية */ }
-      const text = await pdfText(b, warnings);
+      const rawText = await pdfText(b, warnings);
+      const text = /[\u0600-\u06FF]/.test(rawText) ? fixRtlDateRanges(rawText) : rawText;
       if (text.length >= 40) {
         // نص PDF العربي يُستخرج غالباً بترتيب كلمات معكوس: نرفق صورة الصفحات ليقرأ النموذج الترتيب الصحيح
         if (/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(text)) {
@@ -330,6 +331,17 @@ export function sanitizeText(t: string): string {
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
     .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "")
     .replace(/(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "$1");
+}
+
+// استخراج PDF العربي يعطي أحياناً ترتيباً بصرياً: «01-03-2026 إلى 31-03-2026» تعني منطقياً «من 31-03 إلى 01-03».
+// نقلب طرفي «تاريخ إلى تاريخ» فقط في الأسطر التي تظهر عليها علامة الترتيب البصري (عنوان عربي مختومٌ بنقطتين في آخر السطر).
+const DATE_TOKEN = String.raw`\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}`;
+const RANGE_RE = new RegExp(`(${DATE_TOKEN})(\\s*(?:إلى|الى|حتى)\\s*)(${DATE_TOKEN})`);
+export function fixRtlDateRanges(text: string): string {
+  return text.split('\n').map((line) => {
+    const visual = /[\u0600-\u06FF][^\n]*:\s*$/.test(line);
+    return visual ? line.replace(RANGE_RE, '$3$2$1') : line;
+  }).join('\n');
 }
 
 export async function readUpload(b: Buffer, name = "", mime = ""): Promise<ReadResult> {
