@@ -104,6 +104,8 @@ export const fr: Dict = {
   'hub.cor.del': "Supprimer",
   'hub.cor.notready': "La fonction de corrections n'est pas encore activée sur le serveur. Réessayez plus tard.",
   'hub.cor.cap': "Limite atteinte (20 corrections pour cet agent). Supprimez-en d'abord.",
+  'hub.cor.share': "Partage anonyme (facultatif) : j'autorise la relecture de cette correction sans mon nom ni mon e-mail, et son utilisation éventuelle, après validation de l'administrateur, pour améliorer cet agent pour tous.",
+  'hub.cor.sharedok': 'Merci ! Votre correction a été envoyée pour relecture sans votre identité.',
   'hub.dr.title': "Rédaction de brouillon",
   'hub.dr.note': "Le brouillon est rédigé uniquement à partir du résultat d'analyse. Relisez et modifiez avant tout envoi.",
   'hub.dr.reply': "Réponse à l'autre partie",

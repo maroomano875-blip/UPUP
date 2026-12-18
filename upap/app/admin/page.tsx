@@ -4,11 +4,18 @@ import { useEffect, useState } from 'react';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
 
 type Recent = { id: string; agent_slug: string; country: string | null; kind: string; note: string | null; created_at: string };
+type Hint = { id: string; agent_slug: string; note: string; votes: number; status: string };
 type Data = { total: number; byAgent: Record<string, Record<string, number>>; recent: Recent[] };
 
 export default function Page() {
   const [d, setD] = useState<Data | null>(null);
   const [msg, setMsg] = useState('جارٍ التحميل…');
+  const [hints, setHints] = useState<Hint[]>([]);
+  async function review(id: string, status: 'approved' | 'rejected') {
+    const sb = getBrowserSupabase(); const tk = sb ? (await sb.auth.getSession()).data.session?.access_token : undefined; if (!tk) return;
+    const r = await fetch('/api/shared-hints', { method: 'PATCH', headers: { Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status }) });
+    if (r.ok) setHints((h) => status === 'rejected' ? h.filter((x) => x.id !== id) : h.map((x) => x.id === id ? { ...x, status } : x));
+  }
   useEffect(() => {
     (async () => {
       try {
@@ -19,6 +26,8 @@ export default function Page() {
         if (r.status === 403) { setMsg('هذه الصفحة للمشرف فقط.'); return; }
         if (!r.ok) { setMsg(j.error === 'not_ready' ? 'شغّل SQL الجدول (036) أولاً.' : 'تعذّر التحميل.'); return; }
         setD(j as Data);
+        const hr = await fetch('/api/shared-hints', { headers: { Authorization: `Bearer ${tk}` } });
+        if (hr.ok) setHints(((await hr.json().catch(() => ({}))).items ?? []) as Hint[]);
       } catch { setMsg('تعذّر التحميل.'); }
     })();
   }, []);
@@ -45,6 +54,21 @@ export default function Page() {
               </li>
             ))}
           </ul>
+          <h2 style={{ fontSize: 16, margin: '20px 0 8px' }}>تلميحات مشتركة تنتظر المراجعة</h2>
+          {hints.length === 0 ? <p style={{ opacity: 0.7 }}>لا شيء حالياً.</p> : (
+            <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>
+              {hints.map((h) => (
+                <li key={h.id} style={{ padding: '10px 12px', border: '1px solid #1e293b', borderRadius: 10 }}>
+                  <span dir="ltr">{h.agent_slug}</span> · أصوات {h.votes} · {h.status === 'approved' ? 'معتمد ✓' : 'معلّق'}
+                  <div dir="auto" style={{ marginTop: 4 }}>{h.note}</div>
+                  <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                    {h.status !== 'approved' && <button type="button" onClick={() => review(h.id, 'approved')} style={{ padding: '6px 12px', border: '1px solid #334155', borderRadius: 8, color: '#86efac' }}>اعتماد</button>}
+                    <button type="button" onClick={() => review(h.id, 'rejected')} style={{ padding: '6px 12px', border: '1px solid #334155', borderRadius: 8, color: '#fca5a5' }}>{h.status === 'approved' ? 'إلغاء الاعتماد' : 'رفض'}</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </main>

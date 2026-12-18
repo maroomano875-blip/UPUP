@@ -3,7 +3,7 @@ import type { Lang } from './i18n';
 
 export type LegalKind = 'privacy' | 'terms' | 'refunds';
 export type LegalDoc = { title: string; updated: string; sections: { h: string; p: string[] }[] };
-export const LEGAL_UPDATED = '2026-11-24';
+export const LEGAL_UPDATED = '2026-12-18';
 export const contactEmail = () => (process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '').trim() || 'upapsupport@gmail.com';
 
 const AR: Record<LegalKind, LegalDoc> = {
@@ -16,6 +16,7 @@ const AR: Record<LegalKind, LegalDoc> = {
       { h: 'معالجة الذكاء الاصطناعي', p: ['نص مستندك (أو صورته) يُرسَل إلى مزوّدي ذكاء اصطناعي خارجيين لتنفيذ التحليل. لا ترفع ما لا ترغب بمعالجته بهذه الطريقة.'] },
       { h: 'مدة الاحتفاظ', p: ['ملخصات التحاليل تُحذف تلقائياً بعد 30 يوماً. سجلات الاشتراك والدفع تبقى ما دامت لازمة للمحاسبة ومنع الاحتيال. تُحذف بيانات حسابك عند طلبك، عدا ما يلزم نظامياً.'] },
       { h: 'العزل والمشاركة', p: ['بيانات كل مكتب معزولة عن غيره. يرى العضو تحاليله، ويرى المشرف والمالك تحاليل المكتب. لا نبيع بياناتك ولا نشاركها إلا مع مزوّدي الاستضافة وقاعدة البيانات والذكاء الاصطناعي والبريد اللازمين لتشغيل الخدمة.'] },
+      { h: 'التصحيحات والمشاركة الاختيارية', p: ['التصحيح الذي تكتبه بعد نتيجة خاطئة يُحفظ لك وحدك ويُستعمل تلميحاً لتحاليلك أنت.', 'إن فعّلت خانة «مشاركة مجهولة الهوية» يُحفظ نص التصحيح فقط بلا اسمك أو بريدك أو معرّفك، ويراجعه المشرف يدوياً. لا يُستعمل لتحسين الوكيل لكل المستخدمين إلا بعد موافقته. لا تكتب بيانات شخصية في التصحيح. لا يُستعمل أي نص مرفوع لتدريب نماذج الذكاء الاصطناعي.', 'بلاغات الأخطاء تحوي نوع الخطأ وملاحظة اختيارية وملخصاً رقمياً فقط، لا نص المستند.'] },
       { h: 'حقوقك', p: ['يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها عبر بريد التواصل أدناه.'] },
       { h: 'الأطفال', p: ['المنصة موجهة للبالغين وأصحاب المهن، ولا نجمع عمداً بيانات من هم دون 18 عاماً.'] },
       { h: 'التغييرات', p: ['قد نحدّث هذه السياسة، ويظهر تاريخ آخر تحديث أعلاها.'] },
@@ -55,6 +56,7 @@ const EN: Record<LegalKind, LegalDoc> = {
       { h: 'AI processing', p: ['The text (or image) of your document is sent to third-party AI providers to perform the analysis. Do not upload anything you do not want processed this way.'] },
       { h: 'Retention', p: ['Analysis summaries are deleted automatically after 30 days. Subscription and payment records are kept as long as needed for accounting and fraud prevention. We delete your account data on request, except what we must keep by law.'] },
       { h: 'Isolation and sharing', p: ['Each office’s data is isolated from others. Members see their own analyses; supervisors and the owner see the office’s analyses. We do not sell your data and share it only with the hosting, database, AI and email providers needed to run the service.'] },
+      { h: 'Corrections and optional sharing', p: ['A correction you write after a wrong result is kept for you only and used as a hint for your own analyses.', 'If you tick “anonymous sharing”, only the correction text is stored, without your name, email or ID, and an admin reviews it manually. It is used to improve the agent for all users only after approval. Do not put personal data in a correction. No uploaded text is used to train AI models.', 'Error reports contain only the error type, an optional note and a numeric summary, never the document text.'] },
       { h: 'Your rights', p: ['You may ask to access, correct or delete your data through the contact email below.'] },
       { h: 'Children', p: ['The platform is intended for adults and professionals. We do not knowingly collect data from anyone under 18.'] },
       { h: 'Changes', p: ['We may update this policy; the last-updated date appears at the top.'] },
@@ -94,6 +96,7 @@ const FR: Record<LegalKind, LegalDoc> = {
       { h: 'Traitement par IA', p: ['Le texte (ou l’image) de votre document est envoyé à des fournisseurs d’IA tiers pour réaliser l’analyse. N’envoyez rien que vous ne souhaitez pas faire traiter ainsi.'] },
       { h: 'Conservation', p: ['Les résumés d’analyse sont supprimés automatiquement après 30 jours. Les dossiers d’abonnement et de paiement sont conservés le temps nécessaire à la comptabilité et à la prévention de la fraude. Nous supprimons vos données sur demande, hors obligations légales.'] },
       { h: 'Isolation et partage', p: ['Les données de chaque bureau sont isolées. Un membre voit ses analyses ; superviseur et propriétaire voient celles du bureau. Nous ne vendons pas vos données et ne les partageons qu’avec les prestataires d’hébergement, de base de données, d’IA et d’e-mail nécessaires au service.'] },
+      { h: 'Corrections et partage facultatif', p: ['Une correction saisie après un résultat erroné n’est conservée que pour vous et sert d’indice pour vos propres analyses.', 'Si vous cochez « partage anonyme », seul le texte de la correction est stocké, sans nom, e-mail ni identifiant, et un administrateur le relit manuellement. Il n’améliore l’agent pour tous qu’après validation. N’y mettez pas de données personnelles. Aucun texte importé ne sert à entraîner des modèles d’IA.', 'Les signalements d’erreur ne contiennent que le type d’erreur, une note facultative et un résumé numérique, jamais le texte du document.'] },
       { h: 'Vos droits', p: ['Vous pouvez demander l’accès, la rectification ou la suppression de vos données via l’adresse de contact ci-dessous.'] },
       { h: 'Enfants', p: ['La plateforme s’adresse aux adultes et aux professionnels. Nous ne collectons pas sciemment de données de personnes de moins de 18 ans.'] },
       { h: 'Modifications', p: ['Nous pouvons mettre à jour cette politique ; la date de dernière mise à jour figure en haut.'] },

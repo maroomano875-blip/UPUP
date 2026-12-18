@@ -104,6 +104,8 @@ export const en: Dict = {
   'hub.cor.del': "Delete",
   'hub.cor.notready': "The corrections feature isn't enabled on the server yet. Try later.",
   'hub.cor.cap': "You reached the limit (20 corrections for this agent). Delete some first.",
+  'hub.cor.share': 'Anonymous sharing (optional): allow this correction to be reviewed without my name or email, and possibly used, after admin approval, to improve this agent for all users.',
+  'hub.cor.sharedok': 'Thanks! Your correction was sent for review without your identity.',
   'hub.dr.title': "Draft writer",
   'hub.dr.note': "The draft is written from the analysis result only. Review and edit before sending anything.",
   'hub.dr.reply': "Reply to the other party",
