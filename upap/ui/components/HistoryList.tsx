@@ -2,6 +2,7 @@
 // سجل ملخصات التحاليل (آخر 30 يوماً). الصلاحيات تفرضها RLS: العضو يرى تحاليله، والمشرف/المالك يرون كل المكتب.
 import { useEffect, useState } from 'react';
 import { useI18n } from './I18nProvider';
+import { fmtDateTime } from '@/lib/fmtDate';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
 import { liveAgents } from '../../data/catalog';
 import { agentName } from '../../lib/i18n/catalog';
@@ -30,7 +31,7 @@ export default function HistoryList({ uid, emails }: { uid: string; emails: Reco
 
   const agents = liveAgents();
   const nameOf = (slug: string) => { const a = agents.find((x) => x.slug === slug); return a ? agentName(a, lang) : slug; };
-  const when = (iso: string) => new Date(iso).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' });
+  const when = (iso: string) => fmtDateTime(iso, lang);
   const countText = (s: AnalysisSummary) => {
     const c = s.counts ?? {};
     return (['items', 'sections', 'tests', 'clauses'] as const).filter((k) => c[k] != null).map((k) => t(`history.${k}` as never, { n: c[k] as number })).join(' · ');
