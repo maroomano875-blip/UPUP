@@ -23,7 +23,8 @@ export type AuditAction =
   | "draft.generated"
   | "correction.saved"
   | "correction.deleted"
-  | "health.checked";
+  | "health.checked"
+  | "report.saved";
 
 interface AuditEntry {
   actor_id?: string;        // client_id أو "system"
