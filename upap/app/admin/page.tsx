@@ -10,6 +10,7 @@ type Data = { total: number; byAgent: Record<string, Record<string, number>>; re
 export default function Page() {
   const [d, setD] = useState<Data | null>(null);
   const [msg, setMsg] = useState('جارٍ التحميل…');
+  const [wanted, setWanted] = useState<{ name: string; count: number; countries: Record<string, number> }[]>([]);
   const [hints, setHints] = useState<Hint[]>([]);
   async function review(id: string, status: 'approved' | 'rejected') {
     const sb = getBrowserSupabase(); const tk = sb ? (await sb.auth.getSession()).data.session?.access_token : undefined; if (!tk) return;
@@ -26,6 +27,8 @@ export default function Page() {
         if (r.status === 403) { setMsg('هذه الصفحة للمشرف فقط.'); return; }
         if (!r.ok) { setMsg(j.error === 'not_ready' ? 'شغّل SQL الجدول (036) أولاً.' : 'تعذّر التحميل.'); return; }
         setD(j as Data);
+        const wr = await fetch('/api/profession-requests', { headers: { Authorization: `Bearer ${tk}` } });
+        if (wr.ok) setWanted(((await wr.json().catch(() => ({}))).top ?? []));
         const hr = await fetch('/api/shared-hints', { headers: { Authorization: `Bearer ${tk}` } });
         if (hr.ok) setHints(((await hr.json().catch(() => ({}))).items ?? []) as Hint[]);
       } catch { setMsg('تعذّر التحميل.'); }
@@ -54,6 +57,16 @@ export default function Page() {
               </li>
             ))}
           </ul>
+          <h2 style={{ fontSize: 16, margin: '20px 0 8px' }}>مهن يطلبها المستخدمون</h2>
+          {wanted.length === 0 ? <p style={{ opacity: 0.7 }}>لا طلبات بعد.</p> : (
+            <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>
+              {wanted.map((w) => (
+                <li key={w.name} style={{ padding: '10px 12px', border: '1px solid #1e293b', borderRadius: 10 }}>
+                  <b dir="auto">{w.name}</b> · {w.count} طلب{Object.keys(w.countries).length ? <span dir="ltr" style={{ opacity: 0.7 }}> · {Object.entries(w.countries).map(([c, n]) => `${c}:${n}`).join(' ')}</span> : null}
+                </li>
+              ))}
+            </ul>
+          )}
           <h2 style={{ fontSize: 16, margin: '20px 0 8px' }}>تلميحات مشتركة تنتظر المراجعة</h2>
           {hints.length === 0 ? <p style={{ opacity: 0.7 }}>لا شيء حالياً.</p> : (
             <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>

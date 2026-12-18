@@ -6,6 +6,7 @@ import { loadStats } from '../lib/stats';
 import LegalLinks from '../ui/components/LegalLinks';
 import PlansMarquee from '../ui/components/PlansMarquee';
 import SwayRow from '../ui/components/SwayRow';
+import RequestProfession from '../ui/components/RequestProfession';
 import SubscribeCta from '../ui/components/SubscribeCta';
 import AgentConsole from '../ui/components/AgentConsole';
 import { t, dirOf } from '../lib/i18n';
@@ -84,6 +85,7 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+          <RequestProfession />
         </section>
 
         <section>
