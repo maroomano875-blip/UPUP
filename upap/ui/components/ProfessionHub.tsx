@@ -323,6 +323,8 @@ function Corrections({ agent, country }: { agent: string; country: string }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [share, setShare] = useState(false); // مشاركة اختيارية مجهولة الهوية
+  const [sharedOk, setSharedOk] = useState(false);
 
   async function tok() { const sb = getBrowserSupabase(); return sb ? (await sb.auth.getSession()).data.session?.access_token : undefined; }
   const fail = (code?: string) => code === 'not_ready' ? t('hub.cor.notready') : code === 'cap_reached' ? t('hub.cor.cap') : code === 'rate_limited' ? t('hub.fu.limit') : t('hub.fu.fail');
@@ -345,10 +347,10 @@ function Corrections({ agent, country }: { agent: string; country: string }) {
     setBusy(true); setErr('');
     try {
       const tk = await tok(); if (!tk) throw new Error(t('auth.required'));
-      const r = await fetch('/api/corrections', { method: 'POST', headers: { Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ agent, note: n, country }) });
+      const r = await fetch('/api/corrections', { method: 'POST', headers: { Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ agent, note: n, country, share }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(fail(d.error));
-      setItems((x) => [d.item, ...x]); setNote('');
+      setItems((x) => [d.item, ...x]); setNote(''); setSharedOk(!!d.shared);
     } catch (e) { setErr(e instanceof Error ? e.message : t('hub.fu.fail')); }
     finally { setBusy(false); }
   }
@@ -371,6 +373,11 @@ function Corrections({ agent, country }: { agent: string; country: string }) {
         <button type="button" onClick={save} disabled={busy || note.trim().length < 3}
           className="rounded-lg border border-[rgba(255,255,255,0.2)] px-3 py-2 text-sm disabled:opacity-50">{busy ? '…' : t('hub.cor.save')}</button>
       </div>
+      <label className="mt-2 flex items-start gap-2 text-xs opacity-80">
+        <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="mt-0.5" />
+        <span>{t('hub.cor.share')}</span>
+      </label>
+      {sharedOk && <div className="mt-1 text-xs text-[#86efac]">✓ {t('hub.cor.sharedok')}</div>}
       {err && <div className="mt-2 text-xs text-[#fca5a5]">⚠ {err}</div>}
       {items.length > 0 && (
         <div className="mt-3">

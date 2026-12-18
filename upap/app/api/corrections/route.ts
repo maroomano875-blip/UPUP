@@ -4,6 +4,7 @@ import { extractBearer, verifyAccessUser } from '../../../lib/authGate';
 import { hit } from '../../../lib/rateLimit';
 import { getDB } from '../../../core/engine/db';
 import { audit } from '../../../core/engine/audit';
+import { shareHint } from '../../../lib/sharedHints';
 import { cleanAgent, cleanId, cleanNote, MAX_PER_AGENT } from '../../../lib/corrections';
 
 async function who(req: NextRequest) {
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
   const user = await who(req);
   if (!user) return NextResponse.json({ error: 'auth_required' }, { status: 401 });
   if (!hit(`cor-min:${user.id}`, 10, 60_000)) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
-  let body: { agent?: unknown; note?: unknown; country?: unknown };
+  let body: { agent?: unknown; note?: unknown; country?: unknown; share?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'bad_request' }, { status: 400 }); }
   const agent = cleanAgent(body.agent); const note = cleanNote(body.note);
   const country = typeof body.country === 'string' && /^[A-Z]{2}$/.test(body.country) ? body.country : null;
@@ -42,7 +43,13 @@ export async function POST(req: NextRequest) {
   const { data, error } = await db.from('user_corrections').insert({ user_id: user.id, agent_slug: agent, country, note }).select('id,note,created_at').single();
   if (error) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
   await audit({ actor_id: user.id, action: 'correction.saved', resource_type: 'user_correction', resource_id: String(data.id), metadata: { agent, chars: note.length }, country: country ?? undefined });
-  return NextResponse.json({ item: data });
+  // مشاركة اختيارية مجهولة الهوية (بلا user_id) — تنتظر موافقة المشرف
+  let shared = false;
+  if (body.share === true) {
+    shared = await shareHint(agent, note);
+    if (shared) await audit({ actor_id: user.id, action: 'hint.shared', resource_type: 'shared_hint', resource_id: agent, metadata: { agent, chars: note.length }, country: country ?? undefined });
+  }
+  return NextResponse.json({ item: data, shared });
 }
 
 export async function DELETE(req: NextRequest) {
