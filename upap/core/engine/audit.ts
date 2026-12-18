@@ -24,7 +24,7 @@ export type AuditAction =
   | "correction.saved"
   | "correction.deleted"
   | "health.checked"
-  | "report.saved" | "hint.shared" | "hint.reviewed";
+  | "report.saved" | "hint.shared" | "hint.reviewed" | "profession.requested";
 
 interface AuditEntry {
   actor_id?: string;        // client_id أو "system"

@@ -30,3 +30,13 @@ export function sanitizeSnapshot(raw: unknown): Record<string, unknown> {
 
 export const isAdminEmail = (email: string, list: string | undefined): boolean =>
   !!email && (list ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).includes(email.trim().toLowerCase());
+
+// طلبات المهن: اسم المهنة (2-60) وملاحظة اختيارية. تنظيف صرف قابل للاختبار.
+const strip = (x: string) => x.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+export function cleanProfession(x: unknown): string | null {
+  if (typeof x !== 'string') return null;
+  const s = strip(x).slice(0, 60);
+  return s.length >= 2 ? s : null;
+}
+// مفتاح تجميع الطلبات المتشابهة (حروف صغيرة بلا مسافات زائدة)
+export const professionKey = (s: string): string => strip(s).toLowerCase();
