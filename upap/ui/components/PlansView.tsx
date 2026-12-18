@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from './I18nProvider';
+import { fmtDate } from '@/lib/fmtDate';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
 import LegalLinks from './LegalLinks';
 import PayModal from './PayModal';
@@ -81,7 +82,7 @@ export default function PlansView() {
         </ul>
         <button disabled={price == null || logged === false || mine} onClick={() => setBuy(p)}
           className={`fx-press mt-4 w-full rounded-lg px-4 py-2.5 text-sm font-bold disabled:opacity-60 ${mine ? 'bg-[rgba(16,185,129,0.2)] text-[#6ee7b7]' : 'bg-[#e0b45a] text-[#0f172a]'}`}>
-          {mine ? t('plans.active', { d: new Date(own!.expires_at).toLocaleDateString() }) : logged === false ? t('plans.loginFirst') : t('plans.subscribe')}
+          {mine ? t('plans.active', { d: fmtDate(own!.expires_at) }) : logged === false ? t('plans.loginFirst') : t('plans.subscribe')}
         </button>
       </div>
     );
@@ -101,7 +102,7 @@ export default function PlansView() {
 
       {sub && (
         <div className="fx-pop rounded-xl border border-[rgba(110,231,183,0.4)] bg-[rgba(16,185,129,0.1)] px-4 py-3 text-sm leading-7 text-[#6ee7b7]">
-          {t('plans.current', { plan: t(`plans.${sub.plan}` as never), d: new Date(sub.expires_at).toLocaleDateString() })}
+          {t('plans.current', { plan: t(`plans.${sub.plan}` as never), d: fmtDate(sub.expires_at) })}
         </div>
       )}
 

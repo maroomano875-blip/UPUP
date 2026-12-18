@@ -3,6 +3,7 @@
 // فلا يعتمد ظهور تأكيد الدفع على بقاء نافذة الدفع مفتوحة.
 import { useCallback, useEffect, useRef } from 'react';
 import { useI18n } from './I18nProvider';
+import { fmtDate } from '@/lib/fmtDate';
 import { useToast } from './ToastProvider';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
 
@@ -27,7 +28,7 @@ export default function SubscriptionNotices() {
       if (!fresh.length) return;
       fresh.forEach((r) => {
         seen.current.add(r.id);
-        const d = r.meta?.expires_at ? new Date(r.meta.expires_at).toLocaleDateString() : '';
+        const d = r.meta?.expires_at ? fmtDate(r.meta.expires_at) : '';
         const names: Record<string, string> = { individual: t('plans.individual'), small: t('plans.small'), medium: t('plans.medium'), large: t('plans.large') };
         const plan = r.meta?.plan ? names[r.meta.plan] ?? '' : '';
         push({ kind: 'success', title: t('pay.done.title'), body: [plan, d ? t('pay.done.body', { d }) : ''].filter(Boolean).join(' — '), ttl: 10000 });

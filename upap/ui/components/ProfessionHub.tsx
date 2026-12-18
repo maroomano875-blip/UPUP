@@ -14,6 +14,7 @@ import { vatAdvisory } from '../../lib/vatCheck';
 import { verifyInvoice, verifyChecks, verifyDates } from '../../lib/verify';
 import { invoiceIssueText, curAdvisoryText, vatAdvisoryText } from '../../lib/i18n/format';
 import { useI18n } from './I18nProvider';
+import { fmtDateTime } from '@/lib/fmtDate';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
 import TrialStatus from './TrialStatus';
 import { quotaMessageKey } from '../../lib/quotaMessages';
@@ -680,7 +681,7 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
                   <span><b dir="auto">{r.file}</b> <span className="text-[#94a3b8]">· {(() => { const ag = p.agents.find((a) => a.slug === r.agent); return ag ? agentName(ag, ui) : ''; })()}</span>
                     {r.clientId && <span className="ms-2 rounded bg-[rgba(255,255,255,0.08)] px-2 py-0.5 text-xs">{clients.find((c) => c.id === r.clientId)?.name ?? t('hub.log.deletedClient')}</span>}
                     <span className="block text-xs text-[#94a3b8]" dir="auto">{r.summary}</span></span>
-                  <span className="text-xs text-[#94a3b8]" dir="ltr">{Math.round(r.confidence * 100)}% · {new Date(r.at).toLocaleString(ui)}</span>
+                  <span className="text-xs text-[#94a3b8]" dir="ltr">{Math.round(r.confidence * 100)}% · {fmtDateTime(r.at, ui)}</span>
                 </li>
               ))}
             </ul>

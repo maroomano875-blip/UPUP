@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { useI18n } from './I18nProvider';
+import { fmtDate } from '@/lib/fmtDate';
 import { useToast } from './ToastProvider';
 import Burst from './Burst';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
@@ -30,7 +31,7 @@ export default function PayModal({ plan, period, planLabel, onClose, onPaid }: P
     if (doneRef.current) return;
     doneRef.current = true;
     setState('paid'); setBurst(Date.now());
-    toast.push({ kind: 'success', title: t('pay.done.title'), body: expires ? t('pay.done.body', { d: new Date(expires).toLocaleDateString() }) : undefined, ttl: 9000 });
+    toast.push({ kind: 'success', title: t('pay.done.title'), body: expires ? t('pay.done.body', { d: fmtDate(expires) }) : undefined, ttl: 9000 });
     window.dispatchEvent(new Event('upap:subscribed'));
     onPaid();
   }, [onPaid, t, toast]);
