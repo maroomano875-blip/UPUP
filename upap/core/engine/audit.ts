@@ -22,7 +22,8 @@ export type AuditAction =
   | "documents.compared"
   | "draft.generated"
   | "correction.saved"
-  | "correction.deleted";
+  | "correction.deleted"
+  | "health.checked";
 
 interface AuditEntry {
   actor_id?: string;        // client_id أو "system"

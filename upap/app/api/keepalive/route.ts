@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { runAndRecord } from '../../../lib/selfcheck';
+import { audit } from '../../../core/engine/audit';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -22,7 +24,10 @@ export async function GET(req: NextRequest) {
     await db.from('rate_hits').delete().lt('at', old);
     const { count, error } = await db.from('audit_log').select('*', { count: 'exact', head: true });
     if (error) return NextResponse.json({ ok: false });
-    return NextResponse.json({ ok: true, audit_rows: count });
+    // مراقبة ذاتية يومية: الفواتير الذهبية دائماً، واختبار مزوّد الذكاء الاصطناعي إن فُعّل SELFCHECK_AI=1 (نداء واحد صغير)
+    const checks = await runAndRecord(db as never, { ai: process.env.SELFCHECK_AI === '1' });
+    await audit({ action: 'health.checked', resource_type: 'health', resource_id: 'daily', metadata: { results: checks.map((c) => ({ k: c.kind, ok: c.ok, f: c.failed })) } }).catch(() => null);
+    return NextResponse.json({ ok: true, audit_rows: count, health: checks.map((c) => ({ kind: c.kind, ok: c.ok, failed: c.failed })) });
   } catch {
     return NextResponse.json({ ok: false });
   }
