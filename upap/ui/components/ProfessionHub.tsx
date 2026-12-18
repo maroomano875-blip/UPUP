@@ -272,6 +272,50 @@ function Draft({ output, ui }: { output: Out; ui: string }) {
   );
 }
 
+/* ---------- بلاغ خطأ: ملخص رقمي فقط يساعد على تحسين الوكيل ---------- */
+function ReportError({ agent, country, output, confidence }: { agent: string; country: string; output: Out; confidence: number }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<string>('');
+  const [note, setNote] = useState('');
+  const [st, setSt] = useState<'idle' | 'busy' | 'done'>('idle');
+  const [err, setErr] = useState('');
+  async function send() {
+    if (!kind || st === 'busy') return;
+    setSt('busy'); setErr('');
+    try {
+      const sb = getBrowserSupabase(); const tk = sb ? (await sb.auth.getSession()).data.session?.access_token : undefined;
+      if (!tk) throw new Error(t('auth.required'));
+      const checks = verifyChecks(output.checks);
+      const dates = verifyDates(output.date_checks, true);
+      const issues = (Array.isArray(output.line_items) ? verifyInvoice(output).length : 0) + checks.filter((c) => c.bad).length + dates.filter((d) => d.bad).length;
+      const snapshot = { conf: confidence, issues, checks: checks.map((c) => ({ label: String(c.label ?? ''), stated: c.stated, sum: c.sum, bad: c.bad })), dates: dates.map((d) => ({ label: String(d.label ?? ''), bad: d.bad })) };
+      const r = await fetch('/api/reports', { method: 'POST', headers: { Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ agent, country, kind, note: note.trim() || undefined, snapshot }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error === 'rate_limited' ? t('hub.fu.limit') : t('hub.fu.fail'));
+      setSt('done');
+    } catch (e) { setErr(e instanceof Error ? e.message : t('hub.fu.fail')); setSt('idle'); }
+  }
+  if (st === 'done') return <div className="mt-3 text-xs text-[#86efac] print:hidden">✓ {t('hub.rep.thanks')}</div>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="mt-3 text-xs underline opacity-70 hover:opacity-100 print:hidden">{t('hub.rep.open')}</button>;
+  return (
+    <div className="mt-3 rounded-xl border border-[rgba(255,255,255,0.1)] p-4 print:hidden">
+      <div className="text-sm font-semibold">🚩 {t('hub.rep.title')}</div>
+      <div className="mt-1 text-xs opacity-70">{t('hub.rep.note')}</div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {(['wrong_number', 'missed_issue', 'false_alarm', 'other'] as const).map((k) => (
+          <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k}
+            className={`rounded-full border px-3 py-1 text-xs ${kind === k ? 'border-[#fbbf24] bg-[rgba(251,191,36,0.15)]' : 'border-[rgba(255,255,255,0.2)]'}`}>{t(`hub.rep.k.${k}` as never)}</button>
+        ))}
+      </div>
+      <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} dir="auto" placeholder={t('hub.rep.ph')}
+        className="mt-3 w-full min-w-0 rounded-lg border border-[rgba(255,255,255,0.2)] bg-transparent px-3 py-2 text-sm" />
+      {err && <div className="mt-2 text-xs text-[#fca5a5]">⚠ {err}</div>}
+      <button type="button" onClick={send} disabled={!kind || st === 'busy'} className="mt-3 rounded-lg border border-[rgba(255,255,255,0.2)] px-3 py-2 text-sm disabled:opacity-50">{st === 'busy' ? '…' : t('hub.rep.send')}</button>
+    </div>
+  );
+}
+
 /* ---------- تصحيحاتك: يتعلّم منها النظام ---------- */
 function Corrections({ agent, country }: { agent: string; country: string }) {
   const { t } = useI18n();
@@ -641,6 +685,7 @@ export default function ProfessionHub({ p, initialAgent }: { p: Profession; init
                   {st === 'done' && res && <div id="upap-print"><Result data={res} color={p.color} localCur={country.currency} locale={country.locale} countryCode={country.code} /></div>}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <FollowUp key={JSON.stringify(res).length} output={res.output ?? {}} ui={ui} />}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <Corrections key={'k' + agent} agent={cur?.slug ?? agent} country={code} />}
+                  {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <ReportError key={'r' + JSON.stringify(res).length} agent={cur?.slug ?? agent} country={code} output={res.output ?? {}} confidence={res.confidence_score ?? 0} />}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && <Draft key={'d' + JSON.stringify(res).length} output={res.output ?? {}} ui={ui} />}
                   {st === 'done' && res && !isEmptyOut(res.output ?? {}) && !badge && <Compare key={'c' + JSON.stringify(res).length} output={res.output ?? {}} slug={cur?.slug ?? agent} country={code} lang={lang} notes={notes} ui={ui} />}
                 </Step>
