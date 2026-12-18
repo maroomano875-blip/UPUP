@@ -9,3 +9,5 @@ dist/
 build/
 .vercel
 *.tsbuildinfo
+__pycache__/
+*.pyc
