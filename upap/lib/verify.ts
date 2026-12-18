@@ -12,9 +12,14 @@ function checkOne(c: any, conv: Conv): CheckRow & { amb: boolean } { // eslint-d
   const st = parseNum(c?.stated, conv);
   const ps = (Array.isArray(c?.parts) ? c.parts : []).map((p: any) => parseNum(p, conv)); // eslint-disable-line @typescript-eslint/no-explicit-any
   const parts: number[] = ps.map((p: { n: number | null }) => p.n).filter((n: number | null): n is number => n !== null);
-  const sum = parts.length ? Math.round(parts.reduce((a: number, b: number) => a + b, 0) * 100) / 100 : null;
+  // «factors»: الرقم المعلن حاصل ضرب (كمية × سعر، مساحة × معدل)؛ «parts»: أجزاء تُجمع. الخلط بينهما كان يُنتج اتهامات كاذبة (2×25 تُجمع 27)
+  const fs = (Array.isArray(c?.factors) ? c.factors : []).map((p: any) => parseNum(p, conv)); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const factors: number[] = fs.map((p: { n: number | null }) => p.n).filter((n: number | null): n is number => n !== null);
+  const useFactors = factors.length >= 2 && parts.length === 0;
+  const total = useFactors ? factors.reduce((a: number, b: number) => a * b, 1) : parts.reduce((a: number, b: number) => a + b, 0);
+  const sum = useFactors || parts.length ? Math.round(total * 100) / 100 : null;
   const bad = st.n !== null && sum !== null && Math.abs(st.n - sum) > Math.max(0.01, Math.abs(sum) * 0.005);
-  return { label: c?.label, stated: st.n, sum, bad, amb: st.ambiguous || ps.some((p: { ambiguous: boolean }) => p.ambiguous) };
+  return { label: c?.label, stated: st.n, sum, bad, amb: st.ambiguous || fs.some((p: { ambiguous: boolean }) => p.ambiguous) || ps.some((p: { ambiguous: boolean }) => p.ambiguous) };
 }
 export function verifyChecks(raw: unknown): CheckRow[] {
   return (Array.isArray(raw) ? raw : []).map((c: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -27,8 +32,9 @@ export function verifyChecks(raw: unknown): CheckRow[] {
 }
 
 // تاريخ النهاية قبل البداية = مشكلة، بحسب تقويم الملف نفسه (lib/dates.ts)؛ أي قيمة غير مفهومة لا تُعدّ خطأ
-export function verifyDates(raw: unknown): DateRow[] {
-  return (Array.isArray(raw) ? raw : []).map((d: any) => {
+export function verifyDates(raw: unknown, dropEmpty = false): DateRow[] {
+  // صفوف بلا أي تاريخ (مثل «مدة الإرجاع 14 يوماً») ليست فحص تواريخ: نُسقطها بدل عرضها «مرتبة» بلا معنى
+  return (Array.isArray(raw) ? raw : []).filter((d: any) => !dropEmpty || String(d?.start ?? '').trim() || String(d?.end ?? '').trim()).map((d: any) => {
     let v = judgeDates(d?.start, d?.end, d?.quote);
     if (v.cal === 'unknown' && !v.issues.includes('invalid')) {
       // نصٌّ غير ISO: نحتفظ بالسلوك القديم المتساهل (ترتيب فقط إن فُهم التاريخان)

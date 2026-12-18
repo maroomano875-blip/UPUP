@@ -25,7 +25,7 @@ export default function GenericResult({ o, conf, warnings, color, review }: Prop
 
   // الأرقام تُجمع وتُقارن بالكود، لا بحساب النموذج
   const checks = verifyChecks(o.checks);
-  const dateChecks = verifyDates(o.date_checks);
+  const dateChecks = verifyDates(o.date_checks, true);
   const badChecks = checks.filter((c: any) => c.bad).length + dateChecks.filter((d: any) => d.bad).length;
 
   let lvl = ['urgent', 'soon', 'routine'].includes(String(o.attention_level)) ? String(o.attention_level) : 'routine';
@@ -83,7 +83,7 @@ export default function GenericResult({ o, conf, warnings, color, review }: Prop
                 {(d.issues ?? []).map((k: string) => (
                   <div key={k} className="mt-1 text-xs leading-6 text-[#fbbf24]">{t(`res.dateIssue.${k}` as 'res.dateIssue.invalid', { a: `\u2066${d.gStart ?? ''}\u2069`, b: `\u2066${d.gEnd ?? ''}\u2069` })}</div>
                 ))}
-                {d.quote ? <div className="mt-1 text-xs leading-6 text-[#cbd5e1]">{t('res.modelRead', { q: String(d.quote) })}</div> : null}
+                {d.quote ? <div className="mt-1 text-xs leading-6 text-[#cbd5e1]">{t('res.modelRead', { q: `\u2068${String(d.quote)}\u2069` })}</div> : null}
               </div>
             ))}
           </div>
@@ -102,7 +102,7 @@ export default function GenericResult({ o, conf, warnings, color, review }: Prop
                     <div className="text-sm text-[#e2e8f0]">{it.label}</div>
                     <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs ${STATUS_CLS[sk]}`}>{t(`res.status.${sk}` as 'res.status.ok')}</span>
                   </div>
-                  {it.detail ? <div className="mt-1 text-xs leading-6 text-[#94a3b8]">{it.detail}</div> : null}
+                  {it.detail ? <div dir="auto" className="mt-1 text-xs leading-6 text-[#94a3b8]">{it.detail}</div> : null}
                 </div>
               );
             })}

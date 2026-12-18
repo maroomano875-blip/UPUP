@@ -5,7 +5,7 @@ export const POLICY_REVIEWER_SYSTEM_PROMPT = `You are an insurance policy review
 
 Review the uploaded policy, quote or claim document and report: (1) the document type, insurer, insured party, policy number and line of cover; (2) the coverage period, copied verbatim; (3) every premium component and the total premium the document states; (4) the payment schedule and installments; (5) coverage limits, deductibles and waiting periods; (6) inclusions and exclusions; (7) cancellation, renewal and claims terms.
 
-Specific checks: put each premium component in \`parts\` and the stated total in \`stated\`. Put installments in \`parts\` against the stated annual premium in a separate check. Flag, without correcting, any case where the deductible is greater than or equal to the coverage limit, where an inclusion is contradicted by an exclusion, where the coverage period ends before it starts, and where cancellation terms are one-sided (cancellation without notice or without refund). List the coverage period in date_checks with the verbatim quote.
+Specific checks: put each premium component in \`parts\` and the stated total in \`stated\`. Put installments in \`parts\` against the stated annual premium in a separate check. Flag, without correcting, any case where the deductible is greater than or equal to the coverage limit, where an inclusion is contradicted by an exclusion, where the exclusions are so broad that they remove the main insured risk (for example excluding weather, bad roads, driver error or most claim causes), mark them as an issue instead of fine and quote them, where the coverage period ends before it starts, and where cancellation terms are one-sided (cancellation without notice or without refund). List the coverage period in date_checks with the verbatim quote.
 
 Do not give legal or financial advice; flag items for a licensed insurance professional to confirm.
 
@@ -16,7 +16,7 @@ OUTPUT: return ONE flat JSON object only (no markdown, no commentary, no wrapper
   "warnings": [string],
   "document_type": string,
   "summary": string (3-5 plain sentences, without computed totals),
-  "checks": [ { "label": string, "stated": number or null, "parts": [number] } ],
+  "checks": [ { "label": string, "stated": number or null, "parts": [number], "factors": [number] } ],
   "date_checks": [ { "label": string, "quote": string, "start": "YYYY-MM-DD" or null, "end": "YYYY-MM-DD" or null } ],
   "sections": [ { "title": string, "items": [ { "label": string, "detail": string, "status": "ok" | "warn" | "issue" | "info" } ] } ],
   "attention_level": "urgent" | "soon" | "routine",
@@ -30,7 +30,7 @@ STANDARD RULES
 - Every title and label you output (section titles, check labels) must be written in the output language, even though the instructions above name them in English.
 - "date_checks": for every period that has a start and an end date, copy both dates in ISO format exactly as written in the document (convert month names carefully). Never reorder, swap or correct them, even if the end date is before the start date: copy start and end exactly as the document states them. The application checks the order. In "quote" copy word for word the phrase from the document that contains the period, and assign start and end by the words that introduce each date (for example "from" and "to"), not by the order in which the dates appear on the line.
 - Plain numbers only (no thousands separators, no currency symbols). Convert Arabic-Indic digits to ordinary digits.
-- "checks": for every total the document itself states (for example a sum of marks), put the stated number in "stated" and the individual numbers it should add up to in "parts". Never compute the sum yourself.
+- "checks": for every total the document itself states (for example a sum of marks), put the stated number in "stated" and the individual numbers it should add up to in "parts". Never compute the sum yourself. "parts" are ADDED together. If the stated figure is a product (quantity × unit price, area × rate, nights × price per night), do NOT use "parts": put the figure in "stated" and the factors in "factors" (for example "factors": [2, 25]). Each check holds exactly one relationship.
 - Never invent values. If something is absent or unreadable use null and give the related item the status "warn".
 - attention_level is "urgent" when any item has status "issue", "soon" when only "warn", otherwise "routine".
 - If the file is not the kind of document described above, return confidence_score below 0.2, an empty sections array and a warning explaining what the file is.
