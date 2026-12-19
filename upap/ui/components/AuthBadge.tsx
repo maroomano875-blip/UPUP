@@ -11,6 +11,7 @@ import SupportChat from './SupportChat';
 import ThemeToggle from './ThemeToggle';
 import PlansMarquee from './PlansMarquee';
 import { getBrowserSupabase } from '../../lib/supabaseBrowser';
+import { useBell, BellPanel } from './Bell';
 
 export default function AuthBadge() {
   const { t } = useI18n();
@@ -22,6 +23,7 @@ export default function AuthBadge() {
   const [open, setOpen] = useState(false);
   const [tip, setTip] = useState(false);
   const [help, setHelp] = useState(false);
+  const bell = useBell(email, open);
 
   // تنويه يظهر مرة واحدة لكل متصفح بعد الدخول: «مكتبي» موجودة بالقائمة
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function AuthBadge() {
         <span aria-hidden className="space-y-1.5">
           <span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" />
         </span>
-        {tip && email && <span aria-hidden className="fx-dot absolute -top-0.5 -end-0.5 h-3 w-3 rounded-full bg-[#e0b45a]" />}
+        {(tip || bell.count > 0) && email && <span aria-hidden className="fx-dot absolute -top-0.5 -end-0.5 h-3 w-3 rounded-full bg-[#e0b45a]" />}
       </button>
 
       {open && (
@@ -94,6 +96,8 @@ export default function AuthBadge() {
                 <div className="mt-1 truncate text-sm font-semibold text-[#e0b45a]" title={email}>{email}</div>
               </div>
             ) : null}
+
+            {email ? <BellPanel items={bell.items} count={bell.count} onOpen={bell.markSeen} /> : null}
 
             <nav className="space-y-1">
               <Link href="/" className={item}>{t('menu.home')}</Link>
