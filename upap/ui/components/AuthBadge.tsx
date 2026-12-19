@@ -18,6 +18,7 @@ export default function AuthBadge() {
   const sb = getBrowserSupabase();
   const [ready, setReady] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false); // يقرره الخادم وحده؛ لا قائمة مشرفين في المتصفح
   const [open, setOpen] = useState(false);
   const [tip, setTip] = useState(false);
   const [help, setHelp] = useState(false);
@@ -26,6 +27,22 @@ export default function AuthBadge() {
   useEffect(() => {
     if (!email) { setTip(false); return; }
     try { if (window.localStorage.getItem('upap_office_tip') !== '1') setTip(true); } catch { /* التخزين غير متاح */ }
+  }, [email]);
+
+  // هل هذا الحساب مشرف؟ (جواب منطقي من الخادم، ويفشل بصمت)
+  useEffect(() => {
+    setIsAdmin(false);
+    const sb0 = getBrowserSupabase(); if (!email || !sb0) return;
+    let off = false;
+    sb0.auth.getSession().then(async ({ data }) => {
+      const tk = data.session?.access_token; if (!tk) return;
+      try {
+        const r = await fetch('/api/admin?tab=ping', { headers: { Authorization: `Bearer ${tk}` } });
+        const d = await r.json().catch(() => ({}));
+        if (!off && r.ok && d.admin === true) setIsAdmin(true);
+      } catch { /* لا زر */ }
+    });
+    return () => { off = true; };
   }, [email]);
   const closeTip = () => { setTip(false); try { window.localStorage.setItem('upap_office_tip', '1'); } catch { /* تجاهل */ } };
 
@@ -84,6 +101,7 @@ export default function AuthBadge() {
                 <>
                   <Link href="/subscribe" className={item}>{t('plans.title')}</Link>
                   <Link href="/office" onClick={closeTip} className={item}>{t('office.nav')}</Link>
+                  {isAdmin && <Link href="/admin" className={`${item} text-[#e0b45a]`}>🛡️ {t('menu.admin')}</Link>}
                 </>
               ) : (
                 pathname !== '/login' && <Link href="/login" className={`${item} text-[#e0b45a]`}>{t('auth.signin')}</Link>
