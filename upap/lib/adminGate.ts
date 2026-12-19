@@ -12,3 +12,12 @@ export async function requireAdmin(req: NextRequest): Promise<{ user: { id: stri
   if (!isAdminEmail(u.email, process.env.ADMIN_EMAILS)) return { err: NextResponse.json({ error: 'forbidden' }, { status: 403 }) };
   return { user: { id: u.id, email: u.email } };
 }
+
+// هل صاحب الطلب مشرف؟ يعيد true/false فقط (لا يكشف القائمة ولا يرمي 403) — لإظهار زر اللوحة لصاحبها وحده.
+export async function isAdminRequest(req: NextRequest): Promise<boolean> {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const token = extractBearer(req.headers.get('authorization'));
+  const u = base && anon && token ? await verifyAccessUser(base, anon, token).catch(() => null) : null;
+  return !!u && isAdminEmail(u.email, process.env.ADMIN_EMAILS);
+}

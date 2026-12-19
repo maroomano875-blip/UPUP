@@ -428,6 +428,7 @@ export const fr: Dict = {
   "legal.refunds": "Politique de remboursement",
   "menu.open": "Ouvrir le menu",
   "menu.close": "Fermer le menu",
+  "menu.admin": "Panneau admin",
   "menu.home": "Accueil",
   "menu.account": "Compte",
   "support.title": "Aide",

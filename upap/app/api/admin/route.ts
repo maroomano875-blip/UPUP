@@ -1,6 +1,6 @@
 // بيانات لوحة المشرف حسب التبويب: ?tab=overview|users|usage|audit. للمشرف فقط (ADMIN_EMAILS). قراءة فقط.
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '../../../lib/adminGate';
+import { requireAdmin, isAdminRequest } from '../../../lib/adminGate';
 import { getDB } from '../../../core/engine/db';
 import { aggregateUsage, reportRates, pickPlan, shortId, trimMeta, type UsageEv } from '../../../lib/adminData';
 
@@ -20,6 +20,8 @@ async function listUsers(): Promise<{ users: AuthUser[]; capped: boolean }> {
 }
 
 export async function GET(req: NextRequest) {
+  // فحص خفيف: هل أنا مشرف؟ (للزر فقط) — الجواب منطقي ولا يكشف شيئاً
+  if (req.nextUrl.searchParams.get('tab') === 'ping') return NextResponse.json({ admin: await isAdminRequest(req) }, { headers: { 'Cache-Control': 'no-store' } });
   const a = await requireAdmin(req); if ('err' in a) return a.err;
   const tab = req.nextUrl.searchParams.get('tab') ?? 'overview';
   const db = getDB(); const now = Date.now(); const nowIso = iso(now);

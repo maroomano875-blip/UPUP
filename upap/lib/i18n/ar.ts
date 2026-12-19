@@ -428,6 +428,7 @@ export const ar = {
   "legal.refunds": "سياسة الاسترجاع",
   "menu.open": "فتح القائمة",
   "menu.close": "إغلاق القائمة",
+  "menu.admin": "لوحة الإشراف",
   "menu.home": "الرئيسية",
   "menu.account": "الحساب",
   "support.title": "مساعدة",
