@@ -100,5 +100,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ rows: (r.data as Record<string, unknown>[]).map((x) => ({ ...x, actor_id: shortId(String(x.actor_id ?? '')), resource_id: shortId(String(x.resource_id ?? '')), metadata: trimMeta(x.metadata) })) });
   }
 
+  if (tab === 'grants') {
+    const r = await safe(db.from('billing_audit').select('user_id,meta,created_at').eq('action', 'admin_grant').order('created_at', { ascending: false }).limit(30));
+    const { users } = await listUsers().catch(() => ({ users: [] as AuthUser[] }));
+    const email = new Map(users.map((u) => [u.id, u.email ?? '']));
+    return NextResponse.json({ rows: ((r.data ?? []) as { user_id: string; meta: Record<string, unknown>; created_at: string }[]).map((x) => ({ email: email.get(x.user_id) ?? '', created_at: x.created_at, ...x.meta })) });
+  }
+
   return NextResponse.json({ error: 'bad_request' }, { status: 400 });
 }

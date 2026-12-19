@@ -28,3 +28,12 @@ test('trimMeta/shortId', () => {
   assert.equal(shortId('12345678-aaaa-bbbb'), '12345678…');
   assert.equal(shortId('system'), 'system');
 });
+
+import { cleanGrant } from '../lib/adminData';
+test('cleanGrant: يقبل المدخلات الصحيحة ويرفض الباقي', () => {
+  assert.deepEqual(cleanGrant({ email: ' A@B.com ', plan: 'small', period: 'monthly', reason: 'gift' }), { email: 'a@b.com', plan: 'small', period: 'monthly', reason: 'gift' });
+  assert.equal(cleanGrant({ email: 'x', plan: 'small', period: 'monthly', reason: 'gift' }), null);
+  assert.equal(cleanGrant({ email: 'a@b.com', plan: 'free', period: 'monthly', reason: 'gift' }), null);
+  assert.equal(cleanGrant({ email: 'a@b.com', plan: 'small', period: 'daily', reason: 'gift' }), null);
+  assert.equal(cleanGrant({ email: 'a@b.com', plan: 'small', period: 'monthly', reason: 'x' }), null);
+});

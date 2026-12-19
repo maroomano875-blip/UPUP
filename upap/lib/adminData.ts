@@ -41,3 +41,15 @@ export function trimMeta(m: unknown, max = 160): string {
   let s = ''; try { s = JSON.stringify(m ?? {}); } catch { s = ''; }
   return s.length > max ? s.slice(0, max) + '…' : s;
 }
+
+// طلب منح اشتراك يدوي: تحقق صرف من المدخلات قبل أي استدعاء للقاعدة
+export const GRANT_PLANS = ['individual', 'small', 'medium', 'large'] as const;
+export const GRANT_PERIODS = ['weekly', 'monthly', 'yearly'] as const;
+export const GRANT_REASONS = ['gift', 'manual_payment', 'compensation', 'other'] as const;
+export function cleanGrant(b: { email?: unknown; plan?: unknown; period?: unknown; reason?: unknown }) {
+  const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
+  const ok = <T extends readonly string[]>(list: T, v: unknown): T[number] | null => (typeof v === 'string' && (list as readonly string[]).includes(v) ? v : null);
+  const plan = ok(GRANT_PLANS, b.plan), period = ok(GRANT_PERIODS, b.period), reason = ok(GRANT_REASONS, b.reason);
+  if (!/^[^\s@]{1,64}@[^\s@]{1,255}$/.test(email) || !plan || !period || !reason) return null;
+  return { email, plan, period, reason };
+}

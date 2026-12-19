@@ -135,11 +135,55 @@ function Audit() {
   );
 }
 
+const PLAN_AR: Record<string, string> = { individual: 'فردي', small: 'صغيرة', medium: 'متوسطة', large: 'كبيرة' };
+const PERIOD_AR: Record<string, string> = { weekly: 'أسبوع', monthly: 'شهر', yearly: 'سنة' };
+const REASON_AR: Record<string, string> = { gift: 'هدية', manual_payment: 'دفع خارجي', compensation: 'تعويض', other: 'أخرى' };
+const ERR_AR: Record<string, string> = { user_not_found: 'لا يوجد مستخدم بهذا البريد.', user_in_office: 'المستخدم عضو في مكتب؛ الخطة الفردية لا تناسبه.', no_office: 'خطط المكاتب تحتاج أن يكون المستخدم عضواً في مكتب.', not_ready: 'شغّل SQL الدالة (039) أولاً.', rate_limited: 'عدد كبير من المحاولات، انتظر قليلاً.', bad_request: 'تحقق من الحقول.' };
+const sel = { width: '100%', padding: '8px 10px', marginBottom: 8, background: '#0f172a', border: '1px solid #334155', borderRadius: 8, color: 'inherit' } as const;
+
+function Grant() {
+  const [email, setEmail] = useState(''); const [plan, setPlan] = useState('individual'); const [period, setPeriod] = useState('monthly'); const [reason, setReason] = useState('gift');
+  const [busy, setBusy] = useState(false); const [res, setRes] = useState<{ ok: boolean; text: string } | null>(null);
+  const [rev, setRev] = useState(0);
+  const { d } = useTab('grants', `&r=${rev}`);
+  async function go() {
+    if (!email.trim() || busy) return;
+    if (!window.confirm(`منح خطة ${PLAN_AR[plan]} لمدة ${PERIOD_AR[period]} إلى ${email.trim()} (${REASON_AR[reason]})؟`)) return;
+    setBusy(true); setRes(null);
+    try {
+      const sb = getBrowserSupabase(); const tk = sb ? (await sb.auth.getSession()).data.session?.access_token : undefined;
+      if (!tk) { setRes({ ok: false, text: 'سجّل الدخول أولاً.' }); return; }
+      const r = await fetch('/api/admin/grant', { method: 'POST', headers: { Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, plan, period, reason }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { setRes({ ok: true, text: `تم. تنتهي الخطة ${fmt(j.expires_at)}` }); setEmail(''); setRev((x) => x + 1); }
+      else setRes({ ok: false, text: ERR_AR[j.error] ?? 'تعذّر التنفيذ.' });
+    } catch { setRes({ ok: false, text: 'تعذّر التنفيذ.' }); } finally { setBusy(false); }
+  }
+  return (
+    <>
+      <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 10 }}>تُضاف الخطة فوراً (وتمتد إن كانت لديه نفس الخطة فعّالة) ويصله إشعار، وتُسجَّل العملية.</p>
+      <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="بريد المستخدم" dir="ltr" style={sel} />
+      <select value={plan} onChange={(e) => setPlan(e.target.value)} style={sel}>{Object.entries(PLAN_AR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <select value={period} onChange={(e) => setPeriod(e.target.value)} style={sel}>{Object.entries(PERIOD_AR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <select value={reason} onChange={(e) => setReason(e.target.value)} style={sel}>{Object.entries(REASON_AR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <button type="button" onClick={go} disabled={busy || !email.trim()} style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid #4f46e5', background: '#4f46e5', color: '#fff', opacity: busy || !email.trim() ? 0.5 : 1 }}>{busy ? '…' : 'منح الاشتراك'}</button>
+      {res && <p style={{ marginTop: 10, color: res.ok ? '#86efac' : '#fca5a5' }}>{res.ok ? '✓ ' : '⚠ '}{res.text}</p>}
+      <h2 style={{ fontSize: 16, margin: '20px 0 8px' }}>آخر المنح</h2>
+      {!d || ((d.rows as Row[]) ?? []).length === 0 ? <p style={{ opacity: 0.7 }}>لا منح بعد.</p> : (
+        <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 6 }}>
+          {(d.rows as Row[]).map((x, i) => <li key={i} style={card}><span dir="ltr">{String(x.email) || '—'}</span> · {PLAN_AR[String(x.plan)] ?? String(x.plan)} / {PERIOD_AR[String(x.period)] ?? String(x.period)} · {REASON_AR[String(x.reason)] ?? String(x.reason)} · {fmt(x.created_at)}</li>)}
+        </ul>
+      )}
+    </>
+  );
+}
+
 // سجل التبويبات: قسم جديد = سطر هنا
 const TABS: { id: string; label: string; View: () => React.ReactElement }[] = [
   { id: 'overview', label: 'نظرة عامة', View: Overview },
   { id: 'users', label: 'المستخدمون', View: Users },
   { id: 'usage', label: 'الاستخدام والجودة', View: Usage },
+  { id: 'grant', label: 'منح اشتراك', View: Grant },
   { id: 'audit', label: 'التدقيق', View: Audit },
   { id: 'learning', label: 'التعلّم', View: Learning },
 ];
